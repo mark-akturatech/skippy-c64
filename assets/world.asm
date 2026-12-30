@@ -23,6 +23,9 @@
 // Where the joey of each mission is, in tiles
 .var joeyX = List().add(73, 45, 59, 101, 49, 53, 60, 84)
 .var joeyY = List().add(23, 24, 45, 8, 34, 55, 27, 32)
+// An open field for the rodeo
+.const RODEO_X = 936
+.const RODEO_Y = 746
 // Numbers of the tile with gum leaves and of the one that is left when they are eaten
 .const LEAF_TILE = 17
 .const EATEN_TILE = 156

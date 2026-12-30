@@ -5,22 +5,22 @@
 // The panel, its messages, the sayings of the speech bubbles and the title's lines.
 //----------------------------------------------------------------------------------------------------------------------
 
-// The panel's two rows without its changing parts.
+// The panel's first row without its changing parts.
 txt__panel_list:
     .text " 0000000        "
     .byte CHAR_ROO, CHAR_DIGIT_0, CHAR_SPACE, CHAR_SPACE, CHAR_LEAF, CHAR_DIGIT_0, CHAR_SPACE, CHAR_SPACE, CHAR_SPACE
     .byte CHAR_BOOMERANG, CHAR_DIGIT_0, CHAR_SPACE, CHAR_SPACE, CHAR_SPACE, CHAR_JOEY, CHAR_SPACE, CHAR_SPACE
     .byte CHAR_SPACE, CHAR_SPACE, CHAR_STAR, CHAR_DIGIT_0, CHAR_DIGIT_0, CHAR_SPACE, CHAR_SPACE
-    .text "                                        "
 
-// Texts of the messages, padded to the same length.
+// Texts of the messages. A 0 ends each.
 .var messageAddresses = List()
 
 // One message.
 .macro message_text(s) {
     .eval messageAddresses.add(*)
     .text s
-    .fill MESSAGE_LETTERS - s.size(), CHAR_SPACE
+    .byte 0
+    .errorif s.size() > MESSAGE_LETTERS, s
 }
     message_text("SAVE THEM! FIND THE JOEY!")
     message_text("FETCH THE RANGER, SKIP!")
@@ -38,6 +38,8 @@ txt__panel_list:
     message_text("STAMPEDE! HOP ON THE EMUS!")
     message_text("BILLY TEA! MORE TIME!")
     message_text("FAIR DINKUM! EXTRA LIFE!")
+    message_text("EMU RODEO! 12 HEADS = 1UP")
+    message_text("GOOD HOPPING, SKIP!")
 
 // Addresses of the messages.
 ptr__txt__message_lo_list:
@@ -159,14 +161,13 @@ txt__title_best:
 // The lines that are typed.
 .var titleLineAddresses = List()
 
-// One line, centered.
+// One line, with the column that centers it in front.
 .macro title_line_text(s) {
     .eval titleLineAddresses.add(*)
     .errorif s.size() > 38, s
-    .var left = floor((38 - s.size())/2)
-    .fill left, CHAR_SPACE
+    .byte floor((40 - s.size())/2)
     .text s
-    .fill 38 - left - s.size(), CHAR_SPACE
+    .byte 0
 }
     title_line_text("HELP ME, SKIP! YOU'RE MY ONLY HOPE!")
     title_line_text("WHAT'S THAT, SKIP? KEVIN FELL IN?")

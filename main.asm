@@ -18,6 +18,7 @@
 #import "src/mine.asm"                  // the mine
 #import "src/bonus.asm"                 // leaves, the boomerang and the joey
 #import "src/enemies.asm"               // enemies
+#import "src/rodeo.asm"                 // the bonus round
 #import "src/actor_display.asm"         // pictures of the entities
 #import "src/way.asm"                   // the way to Skip on foot
 #import "src/panel.asm"                 // the panel

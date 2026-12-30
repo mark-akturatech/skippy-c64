@@ -21,6 +21,7 @@ show_title_screen:
     sta cnt__title_frame+1
     sta idx__title_line
     sta idx__title_letter
+    sta flag__is_title_line_full
     jsr card.clear_page
     lda #<data__title_picture
     sta ptr__txt__curr
@@ -539,30 +540,43 @@ type_title_line:
     sta ptr__txt__curr
     lda strings.ptr__txt__title_line_hi_list,x
     sta ptr__txt__curr+1
+    ldy #0
+    lda (ptr__txt__curr),y              // the column it begins in
+    clc
+    adc #<[SCREEN_A+19*40-1]
+    sta ptr__work_1
+    lda #>[SCREEN_A+19*40-1]
+    sta ptr__work_1+1
+    lda flag__is_title_line_full
+    bne !full+
     ldy idx__title_letter
-    cpy #38
-    bcs !skip+
-    lda (ptr__txt__curr),y
-    sta SCREEN_A+19*40+1,y
-!skip:
     iny
-    cpy #130
-    bne !skip+
+    lda (ptr__txt__curr),y
+    bne !letter+
+    inc flag__is_title_line_full
+    bne !full+
+!letter:
+    sta (ptr__work_1),y
+!full:
+    inc idx__title_letter
+    lda idx__title_letter
+    cmp #130
+    bne return_from_type_title_line
     inx
     cpx #TITLE_SAYINGS
-    bne wipe_title_line
+    bne !skip+
     ldx #0
-wipe_title_line:
+!skip:
     stx idx__title_line
     lda #CHAR_SPACE
-    ldy #37
+    ldx #39
 !loop:
-    sta SCREEN_A+19*40+1,y
-    dey
+    sta SCREEN_A+19*40,x
+    dex
     bpl !loop-
-    ldy #0
-!skip:
-    sty idx__title_letter
+    lda #0
+    sta idx__title_letter
+    sta flag__is_title_line_full
 return_from_type_title_line:
     rts
 
@@ -578,10 +592,12 @@ data__title_line_scroll:
 temp__letter_x_hi:
     .byte 0
 
-// Line being typed, and the letter that comes next.
+// Line being typed, the letter that comes next, and whether all of them are there.
 idx__title_line:
     .byte 0
 idx__title_letter:
+    .byte 0
+flag__is_title_line_full:
     .byte 0
 
 // Colors of the sky from top to bottom.

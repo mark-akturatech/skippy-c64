@@ -487,6 +487,11 @@ rescue_patient:
     bcc !skip+
     sta idx__last_mission
 !skip:
+    lda idx__mission                    // after every second rescue there is a treat
+    lsr
+    bcs !skip+
+    jsr rodeo.play_rodeo
+!skip:
     lda #GAME_NEXT_MISSION
     sta state__game
     rts

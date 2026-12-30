@@ -296,15 +296,13 @@ bounce_on:
     tay
     lda #SOUND_BOP
     jsr sound.play_sound_at
+    lda game_flow.state__phase
+    cmp #PHASE_RODEO
+    beq count_rodeo_head
     ldy cnt__chain
     cpy #AWARD_LIFE
     bne !skip+
-    inc game_flow.cnt__lives
-    jsr panel.draw_lives
-    lda #LIGHT_GREEN
-    jsr display.flash_border
-    ldx #MESSAGE_EXTRA_LIFE
-    jsr panel.show_message
+    jsr win_life
 !skip:
     ldx cnt__chain
     ldy data__chain_award_list,x
@@ -318,6 +316,32 @@ bounce_on:
     stx game_flow.cnt__best_chain
 !return:
     rts
+
+// In the rodeo they are all worth the same.
+count_rodeo_head:
+    lda cnt__chain                      // but sound higher all the same
+    cmp #CHAIN_MAX-1
+    bcs !skip+
+    inc cnt__chain
+!skip:
+    ldy #RODEO_AWARD
+    lda rodeo.cnt__heads_to_go
+    beq !return+
+    dec rodeo.cnt__heads_to_go
+    bne !return+
+    jsr win_life
+    ldy #AWARD_LIFE
+!return:
+    rts
+
+// Gives Skip a life, and says so.
+win_life:
+    ldx #MESSAGE_EXTRA_LIFE
+    jsr panel.show_message
+    inc game_flow.cnt__lives
+    jsr panel.draw_lives
+    lda #LIGHT_GREEN
+    jmp display.flash_border
 
 // What each head of a chain is worth. After the extra life it stays at 1600.
 data__chain_award_list:
@@ -336,6 +360,13 @@ cnt__chain:
 // - He cannot be hurt again for HURT_FRAMES frames, while he blinks.
 //----------------------------------------------------------------------------------------------------------------------
 hurt_skip:
+    lda game_flow.state__phase
+    cmp #PHASE_RODEO
+    bne !skip+
+    inc rodeo.flag__is_rodeo_over       // in the rodeo it only ends the fun
+    lda #SOUND_HURT
+    jmp sound.play_sound
+!skip:
     lda cnt__hurt
     ora game_flow.state__game
     bne return_from_hurt_skip

@@ -598,7 +598,17 @@ let_emu_come:
     clc
     adc #ENTITY_ENEMY                   // the first places: all are free by now
     tax
-    sta idx__entity
+    // fall through
+
+//----------------------------------------------------------------------------------------------------------------------
+// Starts an emu at the edge of the screen.
+// Requires:
+// - X: entity
+// - data__spawn_side: 0 left, 1 right
+// - data__stampede_y: its row
+//----------------------------------------------------------------------------------------------------------------------
+place_emu:
+    stx idx__entity
     lda #KIND_EMU
     sta data__spawn_kind
     jsr set_up_enemy

@@ -7,13 +7,18 @@
 
 // Draws the whole panel on both screens.
 draw_panel:
-    ldx #79
+    ldx #39
 !loop:
     lda strings.txt__panel_list,x
     sta SCREEN_A,x
     sta SCREEN_B,x
     lda data__panel_color_list,x
     sta COLOR_MEMORY,x
+    lda #CHAR_SPACE                     // second row: the message, and the bar, which has colors of its own
+    sta SCREEN_A+40,x
+    sta SCREEN_B+40,x
+    lda #WHITE
+    sta COLOR_MEMORY+40,x
     dex
     bpl !loop-
     jsr draw_score
@@ -23,7 +28,7 @@ draw_panel:
     jsr draw_stars
     jmp draw_time_bar
 
-// Colors of the panel's two rows: score, hearts, lives, leaves, boomerang, joey, stars, then the message and the bar.
+// Colors of the panel's first row: score, hearts, lives, leaves, boomerang, joey, stars.
 data__panel_color_list:
     .fill 9, YELLOW
     .fill 6, RED
@@ -32,8 +37,6 @@ data__panel_color_list:
     .fill 4, YELLOW
     .fill 5, DARK_GRAY
     .fill 7, YELLOW
-    .fill 27, WHITE
-    .fill 13, GREEN
 
 //----------------------------------------------------------------------------------------------------------------------
 // Writes packed digits to both screens.
@@ -238,13 +241,21 @@ write_message:
     sta ptr__txt__curr
     lda strings.ptr__txt__message_hi_list,x
     sta ptr__txt__curr+1
-    ldy #MESSAGE_LETTERS-1
+    ldy #0
 !loop:
     lda (ptr__txt__curr),y
+    beq !loop+
     sta SCREEN_A+41,y
     sta SCREEN_B+41,y
-    dey
-    bpl !loop-
+    iny
+    bne !loop-
+!loop:
+    lda #CHAR_SPACE                     // wipe what is left of a longer one
+    sta SCREEN_A+41,y
+    sta SCREEN_B+41,y
+    iny
+    cpy #MESSAGE_LETTERS
+    bcc !loop-
     rts
 
 //----------------------------------------------------------------------------------------------------------------------

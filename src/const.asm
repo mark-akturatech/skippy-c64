@@ -92,6 +92,7 @@
 .const AWARD_LIFE = 5
 .const AWARD_COUNT = 6
 .const AWARD_NONE = 6                   // nothing
+.const RODEO_AWARD = 1                  // 200 for every head in the rodeo
 .const AWARD_SPLASH = 7                 // it is water
 .const AWARD_JOEY = 7                   // not a puff: for bringing the joey back
 .const CHOPPER_IS_RESCUE = $80          // state of the chopper that takes the patient away
@@ -119,6 +120,7 @@
 .const PHASE_SEARCH = 0
 .const PHASE_FETCH = 1
 .const PHASE_ESCORT = 2
+.const PHASE_RODEO = 3                  // the bonus round
 .const PATIENT_WAITS = 0
 .const PATIENT_IS_FOUND = 1
 .const PATIENT_IS_ABOARD = 2
@@ -155,6 +157,11 @@
 .const STAMPEDE_WAIT = 200              // frames after the patient has been found
 .const STAMPEDE_WARNING = 50
 .const STAMPEDE_SPACING = 18            // a little less than a bounce lasts
+.const RODEO_EMUS = 32
+.const RODEO_GOAL = 12                  // heads for an extra life
+.const RODEO_WAIT = 70                  // frames before the first
+.const RODEO_GAP_LONG = 26
+.const RODEO_GAP_SIDES = 80             // before they come from the other side
 .const RANGER_WINDED_FRAMES = 60
 .const RANGER_BLOCKED_FRAMES = 8        // after these he is helped off what stops him
 .const RANGER_SAFE_FRAMES = 255
@@ -202,6 +209,8 @@
 .const MESSAGE_STAMPEDE = 13
 .const MESSAGE_TEA = 14
 .const MESSAGE_EXTRA_LIFE = 15
+.const MESSAGE_RODEO = 16
+.const MESSAGE_RODEO_OVER = 17
 .const MESSAGE_LETTERS = 26
 
 // texts of the cards, in the order of strings.asm: the names of the missions first

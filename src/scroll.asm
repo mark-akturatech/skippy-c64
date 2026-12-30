@@ -552,38 +552,45 @@ find_row_colors:
     sta temp__2
     lda #0
     sta temp__4
-    .for (var i = 0; i < 4; i++) {
-        lda data__map_color_run_list+i*64,x
-        cmp temp__3
-        beq !skip+
-        bcs !next_run+                  // begins to the right of the view
-    !skip:
-        ldy data__map_color_run_list+[i+4]*64,x
-        cpy data__hidden_char_x
-        bcc !next_run+                  // ends to the left of it
-        sec
-        sbc data__hidden_char_x
-        bcs !skip+
-        lda #0
-    !skip:
-        cmp temp__2
-        bcs !skip+
-        sta temp__2
-    !skip:
-        cpy temp__3
-        bcc !skip+
-        ldy temp__3
-    !skip:
-        tya
-        sec
-        sbc data__hidden_char_x
-        clc
-        adc #1
-        cmp temp__4
-        bcc !next_run+
-        sta temp__4
-    !next_run:
-    }
+!next_run:                              // up to four, 64 bytes apart
+    lda data__map_color_run_list,x
+    cmp temp__3
+    beq !skip+
+    bcs !done+                          // begins to the right of the view
+!skip:
+    sta ptr__work_1
+    lda data__map_color_run_list+$100,x
+    cmp data__hidden_char_x
+    bcc !done+                          // ends to the left of it
+    sta ptr__work_1+1
+    lda ptr__work_1
+    sec
+    sbc data__hidden_char_x
+    bcs !skip+
+    lda #0
+!skip:
+    cmp temp__2
+    bcs !skip+
+    sta temp__2
+!skip:
+    lda ptr__work_1+1
+    cmp temp__3
+    bcc !skip+
+    lda temp__3
+!skip:
+    sec
+    sbc data__hidden_char_x
+    clc
+    adc #1
+    cmp temp__4
+    bcc !done+
+    sta temp__4
+!done:
+    txa
+    clc
+    adc #64
+    tax
+    bcc !next_run-
     ldy temp__2
     iny
     bne !skip+
