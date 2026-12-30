@@ -626,7 +626,7 @@ data__patient_color_list:
 data__mission_enemy_limit_list:
     .byte 3, 4, 4, 5, 6, 6, 7, 7
 data__escort_enemy_limit_list:
-    .byte 4, 5, 6, 6, 6, 6, 7, 7
+    .byte 4, 5, 5, 6, 6, 6, 7, 7
 
 // Dingoes that come together in each mission.
 data__mission_pack_size_list:

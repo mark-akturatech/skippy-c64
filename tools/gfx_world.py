@@ -299,6 +299,21 @@ Q[face & ((ly == 5) & (lx != 3) | (ly == 11) & (lx < 7))] = M2
 side = solid & ~face
 Q[side & ~np.hstack([solid[:,1:], solid[:,-1:]])] = BG; Q[side & ~np.hstack([solid[:,:1], solid[:,:-1]])] = BG; Q[side & ~np.vstack([solid[:1], solid[:-1]])] = M2
 gx, gy = CAVE_DOOR; Q[(gy-1)*16:gy*16, gx*8:gx*8+16] = M2; Q[(gy-1)*16:gy*16, gx*8:gx*8+16][:, [0, 15]] = M1; Q[(gy-1)*16+3:gy*16:4, gx*8:gx*8+16] = M1       # steps in the daylight
+far = {CAVE_END: 0}; q = deque([CAVE_END])                             # leaves down here as well: a trail to the end, and some off it
+while q:
+    x, y = q.popleft()
+    for a in ((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
+        if a not in far and cave[a[1], a[0]] == FREE: far[a] = far[x,y]+1; q.append(a)
+p = CAVE_DOOR; spots = []
+while far[p]:
+    p = min(((p[0]+a, p[1]+b) for a, b in ((1,0),(-1,0),(0,1),(0,-1))), key=lambda c: far.get(c, 999))
+    if far[p] % 4 == 2: spots.append(p)
+for _ in range(400):
+    c = r.choice(sorted(far))
+    if len(spots) < 38 and all(abs(c[0]-a) + abs(c[1]-b) > 3 for a, b in spots+[CAVE_DOOR, CAVE_END]): spots.append(c)
+a = S["leaf"]
+for x, y in spots: Q[y*16:y*16+16, x*8:x*8+8][a >= 0] = a[a >= 0]
+print(f"  {len(spots)} leaves in the mine")
 P = np.vstack([P, Q]); H_ += CAVE_H*16; land = np.vstack([cls, cave])
 under = np.zeros((TH, TW), int); under[:] = TALL; under[CAVE_AT[1]:CAVE_AT[1]+CAVE_H, CAVE_AT[0]:CAVE_AT[0]+CAVE_W] = cave[:, :CAVE_W]
 np.save(f"{BUILD}/cave.npy", under)
@@ -336,7 +351,7 @@ for k, i in ids.items():
 charset[254] = [0x51, 0x55, 0x15, 0x55]*2; charset[255] = [0x11, 0x44]*4; color[[39, 254, 255]] = 8+LEAF
 quad = np.stack([ch[0::2,0::2], ch[0::2,1::2], ch[1::2,0::2], ch[1::2,1::2], land], 2).reshape(-1, 5)
 tiles, mp = np.unique(quad, axis=0, return_inverse=True); mp = mp.ravel()
-LEAF_TILE = mp[leaves[0][1]*TW+leaves[0][0]]; assert (mp == LEAF_TILE).sum() == len(leaves)
+LEAF_TILE = mp[leaves[0][1]*TW+leaves[0][0]]; assert (mp == LEAF_TILE).sum() == len(leaves)+len(spots)
 plain = np.bincount(mp[:TH*TW][(cls == FREE).ravel()]).argmax(); tiles = np.vstack([tiles, tiles[plain]])      # what is left when it is eaten
 print(f"  {len(tiles)} tiles"); assert len(tiles) <= 256
 wat = np.where((cls == WET) & np.array([[(G[y:y+2, x:x+2] == 2).all() and (y == 0 or (G[y-1, x:x+2] == 2).all()) for x in range(TW)] for y in range(TH)]) & ~np.isin(cls, (FREE,)))
