@@ -384,15 +384,15 @@ ptr__column_code_hi_list:
 data__row_code_list:
     .fill PLAYFIELD_ROWS+1, i*9
 
-// Radius of the light at every step, in characters, and two more for the edge of the widest; then its square.
 .function radius(step) { .return LIGHT_RADIUS + step * (LIGHT_RADIUS_DAY - LIGHT_RADIUS) / LIGHT_DAY }
+// Square of the light's radius at every step, in characters, and two more for the edge of the widest.
 data__radius_square_lo_list:
     .fill LIGHT_DAY+3, <[pow(radius(i), 2)]
 data__radius_square_hi_list:
     .fill LIGHT_DAY+3, >[pow(radius(i), 2)]
 
-// Square of a column's distance from the middle, made a little uneven, so that the edge looks ragged.
 .function columnSquare(i) { .return i * i + round(4 * sin(i * 2.4)) + 4 }
+// Square of a column's distance from the middle, made a little uneven, so that the edge looks ragged.
 data__column_square_lo_list:
     .fill LIGHT_CENTER_COL+1, <columnSquare(i)
 data__column_square_hi_list:

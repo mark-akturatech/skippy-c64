@@ -236,6 +236,9 @@ leave_panel:
     sta IRQ_VECTOR+1
     restore_y()
     pla
+    // fall through
+
+// The RESTORE key does nothing. This is here because the start-up code is gone by the time somebody presses it.
 ignore_nmi:
     rti
 

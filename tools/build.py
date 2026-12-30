@@ -2,6 +2,7 @@
 
   python3 tools/build.py          assembles the program (needs Java and KickAssembler 5.25)
   uv run tools/build.py --art     draws the graphics again first (needs pillow and numpy)
+  python3 tools/build.py --disk   also makes skip.d64, a disk that keeps the records (needs c1541, which comes with VICE)
 
 KickAssembler is found as the command `kickass`, or as the jar file named in KICKASS_JAR.
 """
@@ -24,6 +25,12 @@ def main():
     if r.returncode or not os.path.exists(f"{ROOT}/skip.prg") or "Error" in r.stdout: sys.exit(r.stdout + r.stderr)
     os.replace(f"{ROOT}/main.vs", f"{ROOT}/build/main.vs")
     print(*(l.strip() for l in r.stdout.split("\n") if "program ends" in l), f"-> skip.prg, {os.path.getsize(f'{ROOT}/skip.prg')} bytes")
+
+    if "--disk" in sys.argv:
+        disk = f"{ROOT}/skip.d64"
+        start = ["-attach", disk, "-delete", "skip"] if os.path.exists(disk) else ["-format", "skip bush rescue,01", "d64", disk]     # the records stay
+        subprocess.run(["c1541", *start, "-write", f"{ROOT}/skip.prg", "skip"], check=True, stdout=subprocess.DEVNULL)
+        print("-> skip.d64")
 
 
 main()

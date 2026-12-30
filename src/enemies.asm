@@ -203,6 +203,8 @@ check_place:
     inc cnt__pack_to_come
 !return:
     rts
+
+// Gives a new enemy its kind and a clean slate.
 set_up_enemy:
     lda #0
     sta data__entity_speed_x_lo_list,x
@@ -480,6 +482,7 @@ knock_out:
     stx temp__4
     jsr panel.add_award
     ldx temp__4
+    // fall through
 return_from_touch_skip:
     rts
 remove_lost_enemy:

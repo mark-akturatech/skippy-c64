@@ -29,7 +29,7 @@ The following terms are used in every label and comment. A banned synonym (`Not:
 - `Scuttle`: A spider's sudden run.
 - `Poacher`: An enemy with a gun. Not: gunman, shooter.
 - `Chopper`: A helicopter: the poachers' or the one that flies the patient out. Its front and rear are two sprites. Not: helicopter.
-- `Tucker`: Bush tucker: berries that give a heart back.
+- `Tucker`: Bush tucker: berries that give all hearts back.
 - `Puff`: The dust an enemy leaves when Skip lands on it.
 - `Detour`: Walking along an obstacle for a while.
 - `Hurry`: The ranger's faster walk; also the message when time is short.
@@ -67,8 +67,8 @@ The following terms are used in every label and comment. A banned synonym (`Not:
 - `Sky`: The colors behind the title.
 - `Rear`: The back half of a chopper.
 - `Eyes`: What is seen of an animal in the dark.
-- `Night`: A mission in which only a circle around Skip is lit.
-- `Daylight`: The colors of a mission: by day, at night or in the mine.
+- `Night`: When only a circle around Skip is lit.
+- `Daylight`: How light it is: day, night, or a step between them.
 - `Dark`: Outside the circle of light.
 - `Exclamation Mark`: The fifth letter of the title.
 - `Lit`: Inside the circle of light.
@@ -83,3 +83,22 @@ The following terms are used in every label and comment. A banned synonym (`Not:
 - `Thought`: An enemy making up its mind; there is one in a frame.
 - `Center`: The middle of the circle of light.
 - `Darken`: To write the dark into a screen.
+- `Dusk`: Day turning into night, a step at a time. The other way round it is dawn.
+- `Leaf`: A gum leaf, which Skip eats as he passes. Ten of them are a boomerang. An eaten one grows again.
+- `Boomerang`: What circles Skip and knocks out the next enemies that come near.
+- `Joey`: The little kangaroo that is lost in every mission.
+- `Rider`: The joey on Skip's back.
+- `Shy`: The joey just after it fell off: it cannot be picked up yet.
+- `Emu`: A bird that runs across and stops for nothing. Not: ostrich.
+- `Stampede`: Six emus that run across the screen, once in a mission.
+- `Rodeo`: The bonus round after every second rescue.
+- `Head`: Something Skip has landed on; what a chain counts.
+- `Chain`: Heads in a row without touching the ground.
+- `Bounce`: The hop that follows a head. Not: rebound.
+- `Perfect Hop`: A hop begun just as Skip lands. FIRE pressed too early spoils it.
+- `Award`: Points for something done, and the picture that shows them.
+- `Tea`: Billy tea, which gives time back.
+- `Star`: What a mission is worth: one each for the patient, the joey and the time.
+- `Card`: The black page after a rescue and at the end of a game.
+- `Rank`: What the final card calls the player, by score.
+- `Records`: Stars, the last mission reached and the best score, as kept on disk.

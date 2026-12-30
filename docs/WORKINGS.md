@@ -36,23 +36,49 @@ The map has 128 by 64 tiles of 16 by 16 pixels. Each tile has one nature (`TILE_
 | `PHASE_FETCH` | Skip looks for the ranger | Skip stands next to the ranger |
 | `PHASE_ESCORT` | The ranger follows Skip | The ranger stands next to the patient |
 
-While the ranger is being led, two more enemies may be about at once, they come twice as often, and every third one hunts the ranger. The time bar has 80 steps and runs through all three phases.
+While the ranger is being led, up to one more enemy may be about at once, they come more often, after five eighths of the time, and every third one hunts the ranger. Each life lost in a mission takes one enemy away, down to `ENEMIES_MIN`. The time bar has 80 steps and runs through all three phases.
 
 When Skip has found the patient, `state__restart_phase` becomes `PHASE_FETCH` and `keep_restart_place` notes where he stands. When he has fetched the ranger it becomes `PHASE_ESCORT`, and the place is the station. After a lost life the mission goes on from there, with a full time bar.
 
-The tables behind this are at the end of `game_flow.asm`: `data__mission_time_step_list`, `data__mission_enemy_limit_list`, `data__mission_pack_size_list`, `data__mission_spawn_delay_list` and `data__mission_enemy_mix_list`. They set the difficulty, together with the speeds in `const.asm`.
+The tables behind this are at the end of `game_flow.asm`: `data__mission_time_step_list`, `data__mission_enemy_limit_list`, `data__escort_enemy_limit_list`, `data__mission_pack_size_list`, and `data__mission_spawn_delay_list`. They set the difficulty, together with the speeds in `const.asm`. `data__mission_enemy_mix_list` is in `resources.asm`, in a gap of the tile tables.
 
-## Night
+## Hopping
 
-`flag__is_night` says whether the whole playfield is seen (`DAY`) or only a circle around Skip (`NIGHT`, `IN_MINE`). `flag__is_mission_at_night_list` chooses the mission; now it is the one with the crashed chopper.
+`idx__hop` steps through `data__hop_height_list`. The first part is the big hop, and `SHORT_HOP` is where the bounce begins, so coming down on a head only sets the index back. Holding FIRE sets it back to 1, for a high bounce. `cnt__chain` counts heads until Skip lands anywhere else, and `data__chain_award_list` says what each is worth.
 
-Skip is always in the middle, so the circle never moves on the screen. `darken_hidden_screen` writes the dark and the two steps of the light's edge into each screen once. After that `draw_night_column` draws only the rows of a column that are lit: it jumps into the column code at the first one and puts an `RTS` behind the last. `check_dark` looks things up in the same tables. An enemy in the dark is drawn as `SPRITE_EYES`; the ranger, the patient and berries are not drawn at all.
+`watch_button` runs in the air. FIRE below `PERFECT_HEIGHT` on the way down sets `flag__is_hop_wanted`, and the landing turns that into a perfect hop. Higher up it sets `flag__is_hop_spoiled`. FIRE within `REST_FRAMES` after the landing counts as perfect too.
+
+## Dusk, night and dawn
+
+`flag__is_mission_at_night_list` says which missions are at night: 3, 4, 7 and 8. `data__outside_light` is a step from `LIGHT_NIGHT` to `LIGHT_DAY`, and `run_daylight` moves it one step toward `data__light_goal` every `LIGHT_STEP_FRAMES` frames. The whole change takes a little more than 14 seconds.
+
+Skip is always in the middle, so the circle never moves on the screen. `build_circles` works out for every column which rows are lit. `draw_night_column` draws only those: it jumps into the column code at the first one and puts an `RTS` behind the last. `start_edge` and `finish_edge` draw the ragged edge, once for each screen and step. `check_dark` looks things up in the same tables. An enemy in the dark is drawn as `SPRITE_EYES`; the ranger, the patient and berries are not drawn at all.
+
+A new step makes both screens out of date. If the hidden one was half drawn, `set_light` has it begin again.
+
+## Leaves, the boomerang and the joey
+
+A leaf is a tile, `LEAF_TILE`, and `EATEN_TILE` takes its place. `grow_leaves` puts them back for each leg of a mission, one map row per frame. Ten leaves make a boomerang: `cnt__boomerang_hits` counts what it can still knock out, `BOOMERANG_HITS` for each and never more than `BOOMERANG_HITS_MAX`.
+
+`state__joey` is `JOEY_IS_LOST`, `JOEY_IS_RIDING` or `JOEY_IS_HOME`. When Skip is hurt, `drop_joey` leaves it where he is, and it is shy for `JOEY_SHY_FRAMES` frames before it can be picked up again.
+
+## Emus
+
+The stampede is in `run_stampede`. `STAMPEDE_WAIT` frames after the patient has been found it looks for a row without trees and water, clears the other animals away, and shakes the ground for `STAMPEDE_WARNING` frames. Then `STAMPEDE_EMUS` emus come `STAMPEDE_SPACING` frames apart, a little less than a bounce lasts.
+
+The rodeo in `rodeo.asm` uses the same emus, but nothing else: it has a small loop of its own, in a field of the same map. After every eighth emu the side changes. Some gaps are longer and need the high bounce. An emu that runs into Skip, or the river, ends the round.
+
+## Stars and records
+
+`card.asm` shows the card after a rescue. A mission has three stars, `STAR_` bits in `data__star_list`: the patient, the joey, and at least `STAR_STEPS` steps left on the time bar without a lost life. A mission keeps its stars, so it can be played again for the missing ones.
+
+`records.asm` saves the stars, the last mission reached and the best score as `SKIP.REC`, while the card is shown or at the end of a game, and only when something is new. The KERNAL is switched in for this and needs pages 2 and 3, so the circle of light is worked out again afterwards. Without a drive the game goes on, and tries again the next time.
 
 ## The mine
 
-The patient of mission 7 is in the old mine. It has a map of its own, 45 by 33 tiles, which waits at `OTHER_MAP` behind the sprites. When Skip walks into the mouth, `exchange_maps` lets it change places with a part of the world, tile by tile, and changes them back when he comes out. So walking, scrolling and the way map need to know nothing about it. Its edge of rock is wider than the light reaches.
+The patient of mission 7 is in the old mine. It has a map of its own, 45 by 32 tiles, which waits at `OTHER_MAP` behind the sprites. When Skip walks into the mouth, `exchange_maps` lets it change places with a part of the world, tile by tile, and changes them back when he comes out. So walking, scrolling and the way map need to know nothing about it. Its edge of rock is wider than the light reaches.
 
-While Skip is below, a ranger who is not yet being led is put at the way out, unseen, and the arrow points there. With the ranger to lead, both have to be at the mouth. After the rescue everybody comes up, because the chopper cannot land in a mine.
+While Skip is below, a ranger who is not yet being led is put at the way out, unseen, and the arrow points there. With the ranger to lead, both have to be at the mouth. The ranger is only met at his station, never at the way out. After the rescue everybody comes up, because the chopper cannot land in a mine.
 
 ## Who thinks what
 
@@ -62,6 +88,7 @@ An enemy moves every frame but thinks only every eighth, and never two in the sa
 - **Snakes** wind along slowly and strike when Skip is near, then lie still for a while.
 - **Spiders** sit, then scuttle, three times out of four toward him.
 - **Poachers** walk into range, line up, stand still and fire.
+- **Emus** just run on, see above.
 - **The poachers' chopper** sways from side to side above Skip and shoots down.
 
 An enemy that has bitten backs off for a second, so that one bite does not turn into three.

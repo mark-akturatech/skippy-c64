@@ -446,7 +446,7 @@ draw_extras:
     sta flag__is_slot_multicolor_list+SLOT_JOEY
     lda #ORANGE
     sta data__slot_color_list+SLOT_JOEY
-    lda cnt__frame                      // it sits, and now and then it jumps for joy
+    lda cnt__frame                      // it sits, and now and then it hops for joy
     and #%0101_1000
     cmp #%0100_1000
     lda #SPRITE_JOEY_0

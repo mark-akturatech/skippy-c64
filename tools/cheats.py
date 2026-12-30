@@ -1,4 +1,4 @@
-"""Tests the pokes of docs/CHEATS.md: each turns a DEC of one variable into a harmless LDA."""
+"""Tests the pokes of docs/CHEATS.md: each turns a DEC of one variable into a harmless LDA, or opens all missions."""
 from play import *
 prg = open(f"{ROOT}/skip.prg", "rb").read()
 with Game() as g:
@@ -19,3 +19,9 @@ with Game() as g:
         g.unbrk(g.stop); g.write("cnt__lives", [1]) 
         if not on: g.write("state__game", [2]); g.write("cnt__message", [0])
         if not on: g.until("title_loop", 5, 60)
+with Game() as g:
+    a = g.sym["idx__last_mission"]; print(f"all missions: POKE {a},7")
+    g.until("move_title", 5); g.write(a, [7])
+    for k in range(9):
+        for stick in (0xf7, 0xff): g.write("data__joystick_test", [stick]); g.until("move_title", 3)
+    print("the stick reaches mission", g.one("idx__first_mission")+1)

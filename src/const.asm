@@ -273,7 +273,7 @@
 .const CHAR_BAR = 64                    // nine lengths, from empty to full
 .const CHAR_HEART = 73
 .const CHAR_EMPTY_HEART = 74
-.const CHAR_ROO = 75
+.const CHAR_LIFE = 75
 .const CHAR_LEAF = 76
 .const CHAR_BOOMERANG = 77
 .const CHAR_JOEY = 78

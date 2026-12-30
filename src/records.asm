@@ -52,8 +52,8 @@ save_records:
 !return:
     rts
 
-// Name of the file. In front of it, what has the drive replace an old one.
 .encoding "petscii_upper"
+// Name of the file. In front of it, what has the drive replace an old one.
 txt__record_file:
     .text "@0:"
 txt__record_name:

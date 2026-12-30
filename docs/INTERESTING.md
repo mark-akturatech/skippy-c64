@@ -48,6 +48,22 @@ Most enemies do not even get that far. `glide_entity` adds the speed, sees in tw
 
 The night draws less than the day. The column code is one long run of nine bytes for each row, so starting in the middle is only a jump, and stopping early is one `RTS` written over an instruction and taken back afterwards.
 
+## Dusk is a circle with sixteen sizes
+
+Night is a circle of light, and day is one that reaches into the corners. So dusk is nothing but the circle closing in, a step every 48 frames, while the light green of the bush turns orange and then blue. `set_light` works out the edge of the new circle in pages 2 and 3, and each screen changes over the next time it is drawn in the hidden place.
+
+## A press that comes too early
+
+A button pressed a moment before Skip lands is what a player means by a perfect hop, so `watch_button` remembers it. But then hammering the button would always work. So a press higher up spoils the next landing.
+
+## The KERNAL writes where it reads
+
+To save the records the KERNAL comes back for a second. Its routine `RESTOR` copies the vectors from the ROM to page 3, and by an old quirk stores each byte in the place it came from too. Under the ROM that is RAM, at `$FD30`, and the last row of the mine lay there. The mine is one row lower than it could be for that reason.
+
+## Start-up code that is gone
+
+The start-up code and the character parts lie where the way map will be, so they cost no memory in the game. The RESTORE key once pointed at an `RTI` in there. Pressing it later would have run the way map as a program.
+
 ## A mine in the same place
 
 There is no room for a second unpacked map. The mine and the piece of bush it covers change places, one byte against one byte, and whichever is not needed waits in the 2 KB behind the last sprite. In the program file the mine lies where the two screens will be.

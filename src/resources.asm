@@ -17,6 +17,7 @@ data__tile_top_left_char_list:
 
 // There are fewer tiles than a page has places. What fills the gaps belongs to other modules.
 .namespace sound {
+// Frequencies of the notes, low bytes.
 data__frequency_lo_list:
     frequency_lo_table()
 }
@@ -24,6 +25,7 @@ data__frequency_lo_list:
     * = data__tile_top_right_char_list "Tiles, top right"
     .import binary "../assets/tiles.bin", $100, TILE_COUNT
 .namespace sound {
+// Frequencies of the notes, high bytes.
 data__frequency_hi_list:
     frequency_hi_table()
 }
@@ -55,8 +57,8 @@ data__title_skip_height_list:
 }
     .errorif * > data__tile_nature_list, "gap 4 is too small"
 
-// What each of the 256 tiles is like, as a TILE_ bit.
     * = data__tile_top_left_char_list + $400 "Tile natures"
+// What each tile is like, as a TILE_ bit.
 data__tile_nature_list:
     .import binary "../assets/tile-natures.bin", 0, TILE_COUNT
 .namespace title {
