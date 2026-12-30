@@ -6,7 +6,6 @@
 
 // for code that is changed while it runs
 .const OPCODE_RTS = $60
-.const OPCODE_LDX_ABSOLUTE_Y = $BE
 
 // how the VIC is told where a screen and its characters are
 .const VIDEO_SCREEN_A_BUSH = %0000_0010
@@ -39,17 +38,22 @@
 .const COLOR_LIGHT = LIGHT_GREEN
 .const COLOR_GROUND_NIGHT = DARK_GRAY
 .const COLOR_LIGHT_NIGHT = LIGHT_BLUE
+.const COLOR_LIGHT_DUSK = ORANGE
 .const COLOR_GROUND_MINE = BROWN
 .const COLOR_LIGHT_MINE = ORANGE
 
-// the light around Skip at night, in characters of the playfield
-.const LIGHT_CENTER_X = 19.2
-.const LIGHT_CENTER_Y = 12.2
-.const LIGHT_RADIUS = 8.6
+// the light around Skip, in characters of the playfield
+.const LIGHT_CENTER_COL = 19
+.const LIGHT_CENTER_ROW = 12
+.const LIGHT_RADIUS = 9                 // at night
+.const LIGHT_RADIUS_DAY = 23            // reaches into the corners
+.const LIGHT_NIGHT = 0                  // steps of the light
+.const LIGHT_DAY = 15
+.const LIGHT_UNKNOWN = 255
+.const LIGHT_STEP_FRAMES = 48           // 15 steps: dusk and dawn take a little more than 14 seconds
 .const CHAR_DARK = 39
 .const CHAR_FAINT = 254                 // a quarter of the ground's color, and half of it, for the edge of the light
 .const CHAR_DIM = 255
-.const NOT_LIT = 255                    // no row of this column is lit
 
 // entities: everything that moves in the world
 .const ENEMY_COUNT = 8

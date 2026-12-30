@@ -13,14 +13,14 @@ reset_way_maps:
     sta data__way_round
     ldx #0
 !loop:
-    sta data__way_maps,x
-    sta data__way_maps+$100,x
-    sta data__way_maps+$200,x
-    sta data__way_maps+$300,x
-    sta data__way_maps+$400,x
-    sta data__way_maps+$500,x
-    sta data__way_maps+$600,x
-    sta data__way_maps+$700,x
+    sta WAY_MAPS,x
+    sta WAY_MAPS+$100,x
+    sta WAY_MAPS+$200,x
+    sta WAY_MAPS+$300,x
+    sta WAY_MAPS+$400,x
+    sta WAY_MAPS+$500,x
+    sta WAY_MAPS+$600,x
+    sta WAY_MAPS+$700,x
     inx
     bne !loop-
     rts
@@ -83,7 +83,7 @@ start_way_map:
 !skip:
     stx temp__1
     lda data__tile_x
-    sta data__way_queue_x_list
+    sta WAY_QUEUES
     sec
     sbc temp__1
     sta data__way_min_x
@@ -92,7 +92,7 @@ start_way_map:
     adc temp__1
     sta data__way_max_x
     lda data__tile_y
-    sta data__way_queue_y_list
+    sta WAY_QUEUES+$100
     sec
     sbc temp__1
     sta data__way_min_y
@@ -155,9 +155,9 @@ spread_way:
     jmp finish_way_map
 !skip:
     inc idx__way_queue_head
-    lda data__way_queue_y_list,x
+    lda WAY_QUEUES+$100,x
     sta data__spread_y
-    lda data__way_queue_x_list,x
+    lda WAY_QUEUES,x
     sta data__spread_x
     cmp data__ranger_tile_x             // the ranger's tile: nobody farther away matters now
     bne !next+
@@ -257,9 +257,9 @@ finish_way_map:
     sta (ptr__way_row),y
     ldy idx__way_queue_tail
     txa
-    sta data__way_queue_x_list,y
+    sta WAY_QUEUES,y
     lda data__spread_y
-    sta data__way_queue_y_list,y
+    sta WAY_QUEUES+$100,y
     inc idx__way_queue_tail
 !skip:
 }
@@ -495,7 +495,7 @@ data__arrow_y_list:
 
 // Pages of the two maps.
 data__way_map_page_list:
-    .byte >data__way_maps, >[data__way_maps+$400]
+    .byte >WAY_MAPS, >[WAY_MAPS+$400]
 
 // Not zero while a map is being made.
 flag__is_way_map_growing:

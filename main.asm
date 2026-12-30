@@ -9,9 +9,9 @@
 #import "src/const.asm"                 // named constants
 #import "src/variables.asm"             // variables outside the program
 #import "src/game_flow.asm"             // main loop and game flow
-#import "src/startup.asm"               // start-up
 #import "src/display.asm"               // raster interrupts and sprite list
 #import "src/scroll.asm"                // scrolling
+#import "src/light.asm"                 // dusk, night and dawn
 #import "src/movement.asm"              // moving over the map
 #import "src/skip.asm"                  // skip
 #import "src/ranger.asm"                // the ranger
@@ -24,5 +24,4 @@
 #import "src/title.asm"                 // the title screen
 #import "src/sound.asm"                 // music and sound effects
 #import "assets/strings.asm"            // everything that is written or said
-#import "assets/charset-parts.asm"      // characters of the panel and the bubbles
-#import "src/resources.asm"             // graphics and the map
+#import "src/resources.asm"             // graphics, the map and start-up

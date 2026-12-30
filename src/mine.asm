@@ -73,7 +73,7 @@ go_through_mouth:
     jsr enemies.clear_enemies
     lda #30
     sta enemies.cnt__spawn_delay
-    jsr scroll.set_daylight
+    jsr light.set_light
     jmp scroll.show_place
 
 // Puts the patient at the end of the mine, or at its mouth for Skip to look for while he is outside.
@@ -176,7 +176,7 @@ exchange_maps:
 //----------------------------------------------------------------------------------------------------------------------
 spawn_in_mine:
     ldx idx__entity
-    jsr startup.get_random
+    jsr movement.get_random
     and #%0011_1111
     cmp #CAVE_COLUMNS
     bcs !later+
@@ -185,7 +185,7 @@ spawn_in_mine:
     sta data__entity_x_lo_list,x
     tya
     sta data__entity_x_hi_list,x
-    jsr startup.get_random
+    jsr movement.get_random
     and #%0011_1111
     cmp #CAVE_ROWS
     bcs !later+
@@ -211,7 +211,7 @@ spawn_in_mine:
     cmp #160
     bcs !later+
     ldy #KIND_SPIDER
-    jsr startup.get_random
+    jsr movement.get_random
     and #7
     bne !skip+
     lda game_flow.cnt__hearts

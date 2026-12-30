@@ -35,17 +35,14 @@ show_title_screen:
     sta COLOR_MEMORY+$2E8,x
     inx
     bne !loop-
-    .for (var i = 0; i < 3; i++) {
-        ldx #0
-    !loop:
-        lda data__title_screen+i*256,x
-        sta SCREEN_A+i*256,x
-        lda data__title_color_list+i*256,x
-        sta COLOR_MEMORY+i*256,x
-        inx
-        .if (i == 2) cpx #128
-        bne !loop-
-    }
+    lda #<data__title_picture
+    sta ptr__txt__curr
+    lda #>data__title_picture
+    sta ptr__txt__curr+1
+    lda #>SCREEN_A
+    jsr unpack_picture
+    lda #>COLOR_MEMORY
+    jsr unpack_picture
     ldx #DANCE_LETTERS-1                // two rows of characters under one another
 !loop:
     txa
@@ -210,6 +207,60 @@ draw_next_bar:
 repeat_title_loop:
     jmp title_loop
 
+//----------------------------------------------------------------------------------------------------------------------
+// Unpacks a part of the title's picture.
+// Requires:
+// - ptr__txt__curr: the packed part. A byte from 129 on is a run: that many less 128 of the next byte. A smaller one
+//   is the number of single bytes that follow, and 0 is the end
+// - A: page to unpack to
+// Mutates:
+// - ptr__txt__curr: behind the part
+//----------------------------------------------------------------------------------------------------------------------
+unpack_picture:
+    sta ptr__work_1+1
+    ldy #0
+    sty ptr__work_1
+next_packed_piece:
+    jsr read_packed_byte
+    beq return_from_read_packed_byte
+    bmi unpack_run
+    sta temp__1
+!loop:
+    jsr read_packed_byte
+    jsr put_unpacked_byte
+    dec temp__1
+    bne !loop-
+    beq next_packed_piece
+unpack_run:
+    and #%0111_1111
+    sta temp__1
+    jsr read_packed_byte
+!loop:
+    jsr put_unpacked_byte
+    dec temp__1
+    bne !loop-
+    beq next_packed_piece
+
+// Reads the next byte of the packed picture into A.
+read_packed_byte:
+    lda (ptr__txt__curr),y
+    inc ptr__txt__curr
+    bne !skip+
+    inc ptr__txt__curr+1
+!skip:
+    ora #0                              // the flags of the byte again
+return_from_read_packed_byte:
+    rts
+
+// Writes A to the next place of the picture.
+put_unpacked_byte:
+    sta (ptr__work_1),y
+    inc ptr__work_1
+    bne !return+
+    inc ptr__work_1+1
+!return:
+    rts
+
 // Prepares the next frame of the title: letters, Skip, colors and words.
 move_title:
     inc cnt__title_frame
@@ -364,15 +415,10 @@ draw_dancing_letter:
     asl temp__3
     rol
     clc
-    adc #>data__font_copy
+    adc #>CHARSET_TEXT
     sta ptr__work_1+1
     lda temp__3
-    clc
-    adc #<data__font_copy
     sta ptr__work_1
-    bcc !skip+
-    inc ptr__work_1+1
-!skip:
     txa
     asl
     asl
@@ -509,3 +555,8 @@ data__title_skip_height_list:
 // Pictures of Skip's hop.
 data__title_skip_picture_list:
     .byte 0,1,2,2,3,3,3,3,3,3,3,4,4,4,1,1
+
+// The title's picture, packed: 16 rows of characters, then their colors.
+data__title_picture:
+    .import binary "../assets/screen-title.bin"
+    .import binary "../assets/screen-title-colors.bin"

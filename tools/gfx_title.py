@@ -29,7 +29,18 @@ for r in range(H//8):
         cells.append(np.packbits((a == k) & (k > 0), axis=1).ravel().tobytes()); col.append(0 if k == 16 else k)
 u = sorted(set(cells)); print(len(u), "title characters"); assert len(u) <= 256
 open(f"{ASSETS}/charset-title.bin","wb").write(b"".join(u)+bytes(8*(256-len(u))))
-open(f"{ASSETS}/screen-title.bin","wb").write(bytes(u.index(c) for c in cells)); open(f"{ASSETS}/screen-title-colors.bin","wb").write(bytes(int(c) for c in col))
+def pack(d):
+    """Runs of three or more: 128 + length, byte. Everything else: length, bytes. Then 0."""
+    out, single, i = [], [], 0
+    def flush():
+        while single: out.extend([len(single[:127]), *single[:127]]); del single[:127]
+    while i < len(d):
+        j = i
+        while j < len(d) and d[j] == d[i] and j-i < 127: j += 1
+        if j-i >= 3: flush(); out.extend([128+j-i, d[i]]); i = j
+        else: single.append(d[i]); i += 1
+    flush(); return bytes(out+[0])
+open(f"{ASSETS}/screen-title.bin","wb").write(pack([u.index(c) for c in cells])); open(f"{ASSETS}/screen-title-colors.bin","wb").write(pack([int(c) for c in col]))
 f = ImageFont.truetype("/usr/share/fonts/noto/NotoSerif-Black.ttf", 25) if os.path.exists("/usr/share/fonts/noto/NotoSerif-Black.ttf") else ImageFont.load_default(25)
 d = b""
 for ch in "SKIP!":

@@ -57,6 +57,7 @@ play_loop:
     jsr enemies.move_enemies
     jsr enemies.move_bullets
     jsr run_time_bar
+    jsr light.run_daylight
     jsr panel.run_message
     jsr mine.check_mine_mouth
     jsr check_goals
@@ -76,6 +77,8 @@ state__game:
 
 // Resets everything that lasts longer than a mission. Skip starts below the station door.
 init_game:
+    lda #LIGHT_UNKNOWN
+    sta light.data__outside_light
     lda #0
     sta state__restart_phase
     sta idx__mission
@@ -179,7 +182,8 @@ start_mission:
     eor #PHASE_ESCORT
     sta sound.flag__is_music_quiet
     jsr ranger.reset_ranger
-    jsr scroll.set_daylight
+    jsr light.choose_daylight
+    jsr light.set_light
     jsr scroll.show_place
     ldx state__phase                    // MESSAGE_HELP, MESSAGE_FETCH or MESSAGE_LEAD
     jmp panel.show_message
@@ -564,9 +568,9 @@ data__mission_pack_size_list:
 data__mission_spawn_delay_list:
     .byte 113, 100, 90, 83, 77, 73, 67, 60
 
-// Whether a mission is by day or at night.
+// Whether a mission is by day or at night. The first of a kind begins with dusk or dawn.
 flag__is_mission_at_night_list:
-    .byte DAY, DAY, DAY, NIGHT, DAY, DAY, DAY, DAY
+    .byte DAY, DAY, NIGHT, NIGHT, DAY, DAY, NIGHT, NIGHT
 
 // Which enemies come in a mission: a row for each, of which a random entry is taken.
 data__mission_enemy_mix_list:

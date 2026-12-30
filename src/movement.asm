@@ -577,3 +577,22 @@ go_round_sideways:
 // The two ways round something.
 data__side_list:
     .byte 1, $FF
+
+//----------------------------------------------------------------------------------------------------------------------
+// A 16-bit shift register with feedback.
+// Preserves:
+// - X
+// - Y
+// Mutates:
+// - A: random byte
+//----------------------------------------------------------------------------------------------------------------------
+get_random:
+    lda data__random_lo                 // 16-bit shift register
+    asl
+    rol data__random_hi
+    bcc !skip+
+    eor #$2D
+!skip:
+    sta data__random_lo
+    eor data__random_hi
+    rts

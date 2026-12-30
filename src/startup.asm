@@ -3,6 +3,7 @@
 //----------------------------------------------------------------------------------------------------------------------
 // Start-up
 // Puts the graphics where the VIC sees them and unpacks the map, once.
+// All of it, code and data, lies where the way maps will be, and is gone when the first mission starts.
 //----------------------------------------------------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -266,22 +267,3 @@ data__mirrored_picture_list:
     .fill MIRRORED_COUNT, mirroredPictures.get(i)
 flag__is_mirrored_hires_list:
     .fill MIRRORED_COUNT, mirroredHires.get(i)
-
-//----------------------------------------------------------------------------------------------------------------------
-// A 16-bit shift register with feedback.
-// Preserves:
-// - X
-// - Y
-// Mutates:
-// - A: random byte
-//----------------------------------------------------------------------------------------------------------------------
-get_random:
-    lda data__random_lo                 // 16-bit shift register
-    asl
-    rol data__random_hi
-    bcc !skip+
-    eor #$2D
-!skip:
-    sta data__random_lo
-    eor data__random_hi
-    rts

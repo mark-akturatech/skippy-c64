@@ -81,7 +81,7 @@ choose_enemy:
     beq !skip+
     jmp mine.spawn_in_mine
 !skip:
-    jsr startup.get_random
+    jsr movement.get_random
     and #3
     bne !skip+
     lda game_flow.cnt__hearts           // a hurt Skip may find some bush tucker
@@ -90,7 +90,7 @@ choose_enemy:
     lda #KIND_TUCKER
     bne check_chopper
 !skip:
-    jsr startup.get_random
+    jsr movement.get_random
     and #7
     sta temp__1
     lda game_flow.idx__mission
@@ -122,7 +122,7 @@ choose_side:
     dey
     sty cnt__pack_to_come
 !skip:
-    jsr startup.get_random
+    jsr movement.get_random
     and #3
     sta data__spawn_side
 place_enemy:
@@ -130,7 +130,7 @@ place_enemy:
     cmp #2
     bcs place_above_or_below
     tay                                 // left or right edge, somewhere along it
-    jsr startup.get_random
+    jsr movement.get_random
     and #127
     clc
     adc #24
@@ -150,7 +150,7 @@ place_enemy:
 place_above_or_below:
     and #1
     tay
-    jsr startup.get_random
+    jsr movement.get_random
     clc
     adc #24
     bcc !skip+
@@ -809,22 +809,22 @@ think_spider:
 return_from_think_spider:
     rts
 !skip:
-    jsr startup.get_random
+    jsr movement.get_random
     and #3
     adc #4
     ldx idx__entity
     sta cnt__entity_time_list,x
     jsr aim_at_prey
     jsr movement.look_at_target
-    jsr startup.get_random
+    jsr movement.get_random
     and #3
     bne scuttle
-    jsr startup.get_random
+    jsr movement.get_random
     and #1
     tay
     lda movement.data__side_list,y
     sta data__direction_x
-    jsr startup.get_random
+    jsr movement.get_random
     and #1
     tay
     lda movement.data__side_list,y

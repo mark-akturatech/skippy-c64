@@ -656,7 +656,7 @@ draw_chopper:
 // - C: set when it is dark there
 //----------------------------------------------------------------------------------------------------------------------
 check_dark:
-    lda scroll.flag__is_night
+    lda light.flag__is_night
     beq !light+
     stx temp__1
     lda data__slot_x_hi_list,y
@@ -669,24 +669,16 @@ check_dark:
     lsr
     lsr
     tax
-    lda scroll.data__lit_top_list,x
-    cmp #NOT_LIT
-    beq !dark+
-    lda data__slot_y_list,y             // the row of its middle, nine places to a row as in the column code
+    lda data__slot_y_list,y             // the row of its middle
     sec
     sbc #50+16-10
     bcc !dark+
     lsr
     lsr
     lsr
-    sta temp__2
-    asl
-    asl
-    asl
-    adc temp__2
-    cmp scroll.data__lit_top_list,x
+    cmp data__circle_top_list,x
     bcc !dark+
-    cmp scroll.data__lit_bottom_list,x
+    cmp data__circle_bottom_list,x
     ldx temp__1
     rts
 !dark:

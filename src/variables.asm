@@ -81,7 +81,17 @@
 .label ptr__pattern = $FB                       // place in the pattern
 .label ptr__order = $FD                         // place in the order list
 
-.label data__font_copy = $0200                   // the first 64 letters of the ROM, 512 bytes
+.label data__font_copy = $0200                   // the first 64 letters of the ROM, 512 bytes; only at start-up
+
+//----------------------------------------------------------------------------------------------------------------------
+// The circle of light: first row and the row after the last, for each column of the playfield
+//----------------------------------------------------------------------------------------------------------------------
+// the lit rows, then the same for the dim and for the faint step of the edge around them
+.label data__circle_top_list = $0200
+.label data__circle_bottom_list = data__circle_top_list + 3*VISIBLE_COLUMNS
+// what is not dark on screen A, then on screen B
+.label data__dark_top_list = data__circle_bottom_list + 3*VISIBLE_COLUMNS
+.label data__dark_bottom_list = data__dark_top_list + 2*VISIBLE_COLUMNS
 
 //----------------------------------------------------------------------------------------------------------------------
 // Entities: one byte for each, ENTITY_COUNT to a table

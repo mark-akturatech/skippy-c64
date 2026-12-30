@@ -261,11 +261,11 @@ show_playfield:
 !loop:
     dey
     bne !loop-
-    lda scroll.data__ground_color
+    lda light.data__ground_color
     sta BGCOL0
     lda #COLOR_SHADE
     sta BGCOL1
-    lda scroll.data__light_color
+    lda light.data__light_color
     sta BGCOL2
     ldy temp__irq_y
     lda cnt__irq_sprites

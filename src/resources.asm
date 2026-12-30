@@ -31,24 +31,16 @@ data__map_color_run_list:
 
     .align $100
 
-// The two way maps: 32 rows of 32 tiles each.
-data__way_maps:
-    .fill $800, 0
+    .print "program ends at $" + toHexString(*) + ", free before the way maps: " + (WAY_MAPS - *)
+    .errorif * > WAY_MAPS, "program runs into the way maps by " + (* - WAY_MAPS)
 
-// Tiles reached but not yet left by the way, as a ring.
-data__way_queue_x_list:
-    .fill $100, 0
-data__way_queue_y_list:
-    .fill $100, 0
-
-// The title's picture: 16 rows of characters, and their colors.
-data__title_screen:
-    .import binary "../assets/screen-title.bin"
-data__title_color_list:
-    .import binary "../assets/screen-title-colors.bin"
-
-    .print "program ends at $" + toHexString(*) + ", free before the map: " + (MAP - *)
-    .errorif * > MAP, "program runs into the map by " + (* - MAP)
+//----------------------------------------------------------------------------------------------------------------------
+// Start-up lies where the way maps and their queue will be: it runs once, before the first of them is made.
+//----------------------------------------------------------------------------------------------------------------------
+    * = WAY_MAPS "Start-up"
+#import "startup.asm"
+#import "../assets/charset-parts.asm"
+    .errorif * > MAP, "start-up runs into the map by " + (* - MAP)
 
 //----------------------------------------------------------------------------------------------------------------------
 // What follows is loaded where the unpacked map will be. prepare_memory takes the graphics to their places under the

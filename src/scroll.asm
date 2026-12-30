@@ -80,6 +80,14 @@ move_camera:
     lda data__wanted_char_y
     cmp data__shown_char_y
     bne cross_character
+    lda data__camera_step_x
+    ora data__camera_step_y
+    bne !skip+
+    ldx flag__is_screen_b_shown         // standing still while the light changes: only another screen can show it
+    lda light.data__light
+    cmp light.data__screen_light_list,x
+    bne cross_character
+!skip:
     jsr take_new_camera                 // still the same characters: only the fine scroll changes
     jmp predict_crossing
 cross_character:
@@ -282,6 +290,7 @@ start_hidden_screen:
     sty data__hidden_char_y
     lda #0
     sta idx__hidden_step
+    jsr light.start_edge
     lda flag__is_screen_b_shown
     beq !skip+
     jmp patch_screen_a
@@ -382,6 +391,11 @@ draw_next_step:
     inc idx__hidden_step
     cpy #VISIBLE_COLUMNS
     bcc !skip+
+    bne !next+
+    jsr light.finish_edge
+    ldy #VISIBLE_COLUMNS
+    sec
+!next:
     tya
     sbc #VISIBLE_COLUMNS                // all columns there: look for the colors, row by row
     jmp find_row_colors
@@ -390,9 +404,9 @@ draw_next_step:
     clc
     adc data__hidden_char_x
     lsr                                 // carry = right half of a tile
-    lda flag__is_night
+    lda light.flag__is_night
     beq !skip+
-    jmp draw_night_column
+    jmp light.draw_night_column
 !skip:
     lda flag__is_screen_b_shown
     beq draw_column_b
@@ -617,211 +631,6 @@ data__hidden_colors_start_list:
 data__hidden_colors_end_list:
     .fill PLAYFIELD_ROWS+3, 0
 
-//----------------------------------------------------------------------------------------------------------------------
-// Sets the colors that all characters of the bush share: by day, at night, or in the mine.
-// Requires:
-// - idx__mission
-//----------------------------------------------------------------------------------------------------------------------
-set_daylight:
-    ldx game_flow.idx__mission
-    lda game_flow.flag__is_mission_at_night_list,x
-    ldy mine.flag__is_in_mine
-    beq !skip+
-    lda #IN_MINE
-!skip:
-    sta flag__is_night
-    tax
-    lda data__ground_color_list,x
-    sta data__ground_color
-    lda data__light_color_list,x
-    sta data__light_color
-    rts
-
-// By day, at night and in the mine.
-data__ground_color_list:
-    .byte COLOR_GROUND, COLOR_GROUND_NIGHT, COLOR_GROUND_MINE
-data__light_color_list:
-    .byte COLOR_LIGHT, COLOR_LIGHT_NIGHT, COLOR_LIGHT_MINE
-
-//----------------------------------------------------------------------------------------------------------------------
-// At night, blackens the hidden screen but for the edge of the light.
-// Notes:
-// - The light stays in the same place on the screen, and so do its edge and the dark. They are written once, and
-//   draw_night_column then leaves them alone.
-//----------------------------------------------------------------------------------------------------------------------
-darken_hidden_screen:
-    lda flag__is_night
-    bne !skip+
-    rts
-!skip:
-    lda #CHAR_DARK
-    ldx #0
-    ldy flag__is_screen_b_shown
-    beq !screen_b+
-!loop:
-    .for (var i = 0; i < 4; i++) sta SCREEN_A + 80 + i * 230,x
-    inx
-    cpx #230
-    bne !loop-
-    beq !edge+
-!screen_b:
-    .for (var i = 0; i < 4; i++) sta SCREEN_B + 80 + i * 230,x
-    inx
-    cpx #230
-    bne !screen_b-
-!edge:
-    ldx #CHAR_FAINT
-    lda #0
-    jsr draw_light_edge
-    ldx #CHAR_DIM
-    lda #VISIBLE_COLUMNS
-    // fall through
-
-//----------------------------------------------------------------------------------------------------------------------
-// Draws one step of the light's edge. The next step, or the bush itself, is drawn over its middle.
-// Requires:
-// - X: character
-// - A: where the step begins in data__edge_top_list and data__edge_bottom_list
-//----------------------------------------------------------------------------------------------------------------------
-draw_light_edge:
-    stx temp__4
-    sta temp__3
-    lda #VISIBLE_COLUMNS-1
-    sta temp__1
-!next_column:
-    lda temp__1
-    clc
-    adc temp__3
-    tax
-    lda data__edge_bottom_list,x
-    sta temp__2
-    lda data__edge_top_list,x
-    cmp #NOT_LIT
-    beq !skip+
-!next_row:
-    pha
-    clc
-    adc #2
-    tay
-    lda speech.data__row_offset_lo_list,y
-    sta ptr__work_1
-    lda speech.data__row_offset_hi_list,y
-    ldx flag__is_screen_b_shown
-    bne !screen_a+
-    ora #>SCREEN_B
-    bne !put+
-!screen_a:
-    ora #>SCREEN_A
-!put:
-    sta ptr__work_1+1
-    ldy temp__1
-    lda temp__4
-    sta (ptr__work_1),y
-    pla
-    clc
-    adc #1
-    cmp temp__2
-    bcc !next_row-
-    beq !next_row-
-!skip:
-    dec temp__1
-    bpl !next_column-
-    rts
-
-//----------------------------------------------------------------------------------------------------------------------
-// Draws the lit part of a column at night.
-// Requires:
-// - Y: screen column
-// - C: set for the right half of a tile
-// Notes:
-// - It jumps into the column code at the first lit row, and for that time puts an RTS behind the last one.
-//----------------------------------------------------------------------------------------------------------------------
-draw_night_column:
-    lda #0                              // which of the four pieces of column code
-    rol
-    sta temp__1
-    lda data__lit_top_list,y
-    cmp #NOT_LIT
-    beq !return+
-    lda temp__1
-    ldx flag__is_screen_b_shown
-    bne !skip+
-    ora #2
-!skip:
-    tax
-    lda data__lit_bottom_list,y
-    clc
-    adc ptr__column_code_lo_list,x
-    sta ptr__work_1
-    lda ptr__column_code_hi_list,x
-    adc #0
-    sta ptr__work_1+1
-    lda data__lit_top_list,y
-    clc
-    adc ptr__column_code_lo_list,x
-    sta ptr__work_2
-    lda ptr__column_code_hi_list,x
-    adc #0
-    sta ptr__work_2+1
-    ldx #0
-    lda #OPCODE_RTS
-    sta (ptr__work_1,x)
-    jsr call_column_code
-    ldx #0
-    lda #OPCODE_LDX_ABSOLUTE_Y
-    sta (ptr__work_1,x)
-!return:
-    rts
-// Jumps into the column code at ptr__work_2.
-call_column_code:
-    jmp (ptr__work_2)
-
-// The four pieces of column code: left and right halves for screen A, then for screen B.
-ptr__column_code_lo_list:
-    .byte <draw_left_halves_a, <draw_right_halves_a, <draw_left_halves_b, <draw_right_halves_b
-ptr__column_code_hi_list:
-    .byte >draw_left_halves_a, >draw_right_halves_a, >draw_left_halves_b, >draw_right_halves_b
-
-// First and last row of a column that is no farther from the light's center than the radius.
-.function lightRows(column, radius) {
-    .var ragged = radius + 0.35 * sin(column * 2.4)
-    .var square = ragged * ragged - pow(column - LIGHT_CENTER_X, 2)
-    .if (square < 0.25) .return List().add(NOT_LIT, 0)
-    .var half = sqrt(square)
-    .return List().add(max(0, ceil(LIGHT_CENTER_Y - half)), min(PLAYFIELD_ROWS - 2, floor(LIGHT_CENTER_Y + half)))
-}
-
-// For each column the first lit row and the row after the last, as places in the column code, nine bytes to a row.
-data__lit_top_list:
-    .for (var c = 0; c < VISIBLE_COLUMNS; c++) {
-        .var rows = lightRows(c, LIGHT_RADIUS)
-        .byte rows.get(0) == NOT_LIT ? NOT_LIT : rows.get(0) * 9
-    }
-// The rows after the last.
-data__lit_bottom_list:
-    .for (var c = 0; c < VISIBLE_COLUMNS; c++) .byte (lightRows(c, LIGHT_RADIUS).get(1) + 1) * 9
-
-// First and last row of the light's edge: the faint step, then the dim one.
-data__edge_top_list:
-    .for (var step = 2; step > 0; step--) {
-        .for (var c = 0; c < VISIBLE_COLUMNS; c++) .byte lightRows(c, LIGHT_RADIUS + step).get(0)
-    }
-// The last rows.
-data__edge_bottom_list:
-    .for (var step = 2; step > 0; step--) {
-        .for (var c = 0; c < VISIBLE_COLUMNS; c++) .byte lightRows(c, LIGHT_RADIUS + step).get(1)
-    }
-
-// DAY, NIGHT or IN_MINE: anything but DAY leaves only a circle of light.
-flag__is_night:
-    .byte 0
-
-// The two colors all bush characters share besides black.
-data__ground_color:
-    .byte COLOR_GROUND
-data__light_color:
-    .byte COLOR_LIGHT
-
 // Goes to where Skip is and draws everything while the picture is off.
 show_place:
     lda #0
@@ -856,7 +665,7 @@ show_place:
     jsr set_shown_place
     lda #1
     sta flag__is_screen_b_shown         // so that screen A is the hidden one
-    jsr darken_hidden_screen
+    jsr light.forget_edges
     jsr draw_whole_screen
     jsr forget_colors
     lda #0
@@ -865,7 +674,6 @@ show_place:
     sta display.flag__is_shown_screen_b
     jsr color_upper_rows
     jsr color_lower_rows
-    jsr darken_hidden_screen
     lda #255
     sta data__hidden_char_x
     lda #SCREEN_IS_DRAWN
@@ -954,8 +762,10 @@ wipe_bubble:
     sta flag__is_frame_ready
     lda #0
     sta flag__is_screen_swap_due
-    jsr display.swap_screens
-    jmp darken_hidden_screen            // the bubble is still on that one
+    ldx flag__is_screen_b_shown
+    lda #LIGHT_UNKNOWN                  // the bubble is still on that one
+    sta light.data__screen_light_list,x
+    jmp display.swap_screens
 
 //----------------------------------------------------------------------------------------------------------------------
 // Lets the glints on the river drift every eighth frame.
