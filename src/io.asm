@@ -53,6 +53,14 @@
 .label CUTHI = $D416                    // Filter cutoff (high byte)
 .label RESON = $D417                    // Filter resonance and routing
 .label SIGVOL = $D418                   // Volume and filter mode
+.label STATUS = $90                     // KERNAL: status of the last input or output
+.label MSGFLG = $9D                     // KERNAL: which messages it prints
+.label ENABL = $02A1                    // KERNAL: RS-232 at work
+.label RESTOR = $FF8A                   // KERNAL: sets its vectors
+.label SETLFS = $FFBA                   // KERNAL: file number, drive, secondary address
+.label SETNAM = $FFBD                   // KERNAL: file name
+.label LOAD = $FFD5                     // KERNAL: loads a file
+.label SAVE = $FFD8                     // KERNAL: saves memory to a file
 .label CIAPRA = $DC00                   // CIA 1 data port A: joystick 2
 .label CIAICR = $DC0D                   // CIA 1 interrupt control register
 .label CI2PRA = $DD00                   // CIA 2 data port A: VIC bank

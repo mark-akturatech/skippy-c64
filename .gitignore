@@ -10,3 +10,7 @@ build/
 .source.txt
 .venv/
 __pycache__/
+
+# Records the game keeps, when an emulator uses this directory as drive 8.
+*.rec
+*.REC

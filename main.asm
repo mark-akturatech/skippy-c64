@@ -24,6 +24,7 @@
 #import "src/panel.asm"                 // the panel
 #import "src/speech.asm"                // speech bubbles
 #import "src/card.asm"                  // the cards after a rescue and at the end
+#import "src/records.asm"               // stars and best score on disk
 #import "src/title.asm"                 // the title screen
 #import "src/frequencies.asm"           // of the notes
 #import "src/sound.asm"                 // music and sound effects

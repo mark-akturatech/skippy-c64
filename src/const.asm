@@ -26,6 +26,7 @@
 .const MEMORY_CHARACTER_ROM = $33
 .const MEMORY_ALL_RAM = $34
 .const MEMORY_RAM_AND_IO = $35
+.const MEMORY_KERNAL = $36
 
 // raster lines
 .const LINE_PANEL_END = 64
@@ -228,6 +229,11 @@
 .const CARD_CALL = 23
 .const RANK_COUNT = 6                   // titles at the end of the game
 .const STAR_LINE = 104                  // of the three stars on the card
+
+// the file with the records
+.const RECORD_DRIVE = 8
+.const RECORD_MARK = $5B                // changes when the file's form does
+.const SAVE_FRAME = 130                 // of the card
 
 // sayings; from SAYING_STORY on three to a mission, two from the patient and one from the ranger
 .const SAYING_TCH = 0

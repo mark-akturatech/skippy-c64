@@ -203,6 +203,42 @@ spread_map_row:
     sta data__random_hi
     rts
 
+//----------------------------------------------------------------------------------------------------------------------
+// Reads the records of earlier games from the disk, if there are any.
+// Notes:
+// - They are loaded to one side first: only a file with the right mark is believed.
+//----------------------------------------------------------------------------------------------------------------------
+load_records:
+    lda #1
+    ldx #RECORD_DRIVE
+    ldy #0
+    jsr SETLFS
+    lda #records.RECORD_NAME_LENGTH
+    ldx #<records.txt__record_name
+    ldy #>records.txt__record_name
+    jsr SETNAM
+    lda #0
+    ldx #<data__loaded_records
+    ldy #>data__loaded_records
+    jsr LOAD
+    bcs !return+
+    lda data__loaded_records
+    cmp #RECORD_MARK
+    bne !return+
+    ldx #records.data__record_list_end - records.data__record_list - 1
+!loop:
+    lda data__loaded_records,x
+    sta records.data__record_list,x
+    dex
+    bpl !loop-
+    jmp card.count_stars
+!return:
+    rts
+
+// Where they are loaded to.
+data__loaded_records:
+    .fill 32, 0
+
 // The RESTORE key does nothing.
 ignore_nmi:
     rti

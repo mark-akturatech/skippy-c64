@@ -14,6 +14,7 @@ BasicUpstart2(start)
 // - Interrupts of both CIAs are switched off: the raster is the only source from here on.
 //----------------------------------------------------------------------------------------------------------------------
 start:
+    jsr startup.load_records            // while the KERNAL is still as BASIC has left it
     sei
     cld
     ldx #$FF
@@ -482,11 +483,6 @@ rescue_patient:
     inc cnt__rounds
     inc cnt__lives
 !skip:
-    lda idx__mission
-    cmp idx__last_mission               // from now on a game can start with this one
-    bcc !skip+
-    sta idx__last_mission
-!skip:
     lda idx__mission                    // after every second rescue there is a treat
     lsr
     bcs !skip+
@@ -520,7 +516,7 @@ finish_game:
     stx card.flag__is_new_best
 !loop:
     lda data__score_list,x
-    cmp data__best_score_list,x
+    cmp records.data__best_score_list,x
     bcc !next+
     bne !skip+
     inx
@@ -529,12 +525,13 @@ finish_game:
     beq !next+
 !skip:
     inc card.flag__is_new_best
+    inc records.flag__are_records_new
     lda data__score_list
-    sta data__best_score_list
+    sta records.data__best_score_list
     lda data__score_list+1
-    sta data__best_score_list+1
+    sta records.data__best_score_list+1
     lda data__score_list+2
-    sta data__best_score_list+2
+    sta records.data__best_score_list+2
 !next:
     lda idx__mission                    // the title offers the mission it ended with
     sta idx__first_mission
@@ -647,10 +644,8 @@ flag__is_mission_at_night_list:
 idx__mission:
     .byte 0
 
-// Mission a game starts with, and the last one that has been reached since power-on.
+// Mission a game starts with.
 idx__first_mission:
-    .byte 0
-idx__last_mission:
     .byte 0
 
 // Lives lost in this mission. Each takes an enemy away, and the star for time is gone.
@@ -704,10 +699,6 @@ cnt__bonus_steps:
 // Score in tens, two digits to a byte, the high ones first.
 data__score_list:
     .byte 0, 0, 0
-
-// Best score since the program was started, in the same form.
-data__best_score_list:
-    .byte 0, $25, $00
 
 // Place of the patient in the world, in pixels.
 data__patient_x:

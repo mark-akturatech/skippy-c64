@@ -111,6 +111,11 @@ card_loop:
 !next:
     inc cnt__card_frame
     lda cnt__card_frame
+    cmp #SAVE_FRAME                     // all stars are there: a good moment for the disk
+    bne !skip+
+    jsr records.save_records
+    lda cnt__card_frame
+!skip:
     cmp #255
     beq close_card
     cmp #40                             // not before he has looked at it
@@ -165,6 +170,7 @@ show_final_card:
     ldy #CYAN
     jsr print_text
 !skip:
+    jsr records.save_records
     lda #0
     sta cnt__card_frame
 !loop:
@@ -332,16 +338,30 @@ print_total_stars:
 !return:
     rts
 
-// Notes the stars of the mission just finished and counts all there are.
+// Notes the stars of the mission just finished, that the next one can be chosen now, and counts all stars.
 keep_stars:
     ldx game_flow.idx__mission
-    lda data__star_list,x
+    cpx #MISSION_COUNT-1
+    beq !skip+
+    cpx records.idx__last_mission
+    bne !skip+
+    inc records.idx__last_mission
+    inc records.flag__are_records_new
+!skip:
+    lda records.data__star_list,x
     ora data__earned_stars
-    sta data__star_list,x
+    cmp records.data__star_list,x
+    beq count_stars
+    sta records.data__star_list,x
+    inc records.flag__are_records_new
+    // fall through
+
+// Counts all stars there are.
+count_stars:
     ldy #0
     ldx #MISSION_COUNT-1
 !loop:
-    lda data__star_list,x
+    lda records.data__star_list,x
 !bit:
     lsr
     bcc !skip+
@@ -371,11 +391,9 @@ data__star_pitch_list:
 data__rank_limit_list:
     .byte $03, $10, $20, $40, $80
 
-// Stars earned in the mission just finished, as STAR_ bits, and the best of each mission since power-on.
+// Stars earned in the mission just finished, as STAR_ bits.
 data__earned_stars:
     .byte 0
-data__star_list:
-    .fill MISSION_COUNT, 0
 
 // Frames the card has been shown.
 cnt__card_frame:

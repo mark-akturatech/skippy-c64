@@ -57,7 +57,7 @@ show_title_screen:
     ldx #0                              // the best score
     ldy #0
 !loop:
-    lda game_flow.data__best_score_list,x
+    lda records.data__best_score_list,x
     lsr
     lsr
     lsr
@@ -65,7 +65,7 @@ show_title_screen:
     ora #CHAR_DIGIT_0
     sta SCREEN_A+24*40+14,y
     iny
-    lda game_flow.data__best_score_list,x
+    lda records.data__best_score_list,x
     and #15
     ora #CHAR_DIGIT_0
     sta SCREEN_A+24*40+14,y
@@ -269,7 +269,7 @@ put_unpacked_byte:
     rts
 
 //----------------------------------------------------------------------------------------------------------------------
-// Lets the stick choose the mission to start with, among those that have been reached since power-on.
+// Lets the stick choose the mission to start with, among those that have been reached.
 //----------------------------------------------------------------------------------------------------------------------
 choose_mission:
     lda data__joystick_x
@@ -279,7 +279,7 @@ choose_mission:
     clc
     adc game_flow.idx__first_mission
     bmi return_from_choose_mission
-    cmp game_flow.idx__last_mission
+    cmp records.idx__last_mission
     beq !skip+
     bcs return_from_choose_mission
 !skip:
@@ -303,7 +303,7 @@ draw_mission_choice:
     adc #CHAR_DIGIT_0+1
     sta SCREEN_A+21*40+22
     ldx game_flow.idx__first_mission
-    lda card.data__star_list,x
+    lda records.data__star_list,x
     sta temp__1
     ldx #0
 !loop:
@@ -326,7 +326,7 @@ draw_mission_choice:
 !skip:
     sta SCREEN_A+21*40+14
     lda #CHAR_SPACE
-    cpx game_flow.idx__last_mission
+    cpx records.idx__last_mission
     beq !skip+
     lda #CHAR_RIGHT
 !skip:
