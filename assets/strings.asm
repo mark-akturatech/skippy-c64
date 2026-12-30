@@ -170,14 +170,14 @@ txt__title_best:
     .byte 0
 }
     title_line_text("HELP ME, SKIP! YOU'RE MY ONLY HOPE!")
-    title_line_text("WHAT'S THAT, SKIP? KEVIN FELL IN?")
+    title_line_text("FIRE JUST AS YOU LAND: FAST HOPS!")
     title_line_text("JOYSTICK IN PORT 2. FIRE = BIG HOP")
     title_line_text("LAND ON THEIR HEADS. THEY HATE THAT.")
     title_line_text("ROCKS STOP BULLETS. KANGAROOS DON'T.")
     title_line_text("TEN GUM LEAVES MAKE A BOOMERANG.")
     title_line_text("HEAD TO HEAD WITHOUT LANDING: 1UP!")
     title_line_text("A JOEY IS LOST IN EVERY MISSION.")
-    title_line_text("TCH TCH TCH!")
+    title_line_text("HOLD FIRE TO BOUNCE HIGH")
 
 // Addresses of the lines.
 ptr__txt__title_line_lo_list:

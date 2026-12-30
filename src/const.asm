@@ -232,7 +232,7 @@
 .const STAR_LINE = 104                  // of the three stars on the card
 
 // the file with the records
-.const RECORD_DRIVE = 8
+.const FIRST_DRIVE = 8                  // devices below this number are not disk drives
 .const RECORD_MARK = $5B                // changes when the file's form does
 .const SAVE_FRAME = 130                 // of the card
 

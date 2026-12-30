@@ -14,7 +14,7 @@ Every rescue is worth up to three stars: one for the patient, one for bringing h
 
 [Build](#building-it) `skip.prg`, then start it in [VICE](https://vice-emu.sourceforge.io/): `x64sc -autostart skip.prg`. The joystick goes in port 2. The game is timed for PAL machines.
 
-Stars, missions reached and the best score are kept in a file on the disk in drive 8. For that, make a disk with `python3 tools/build.py --disk` and start `skip.d64` instead. Without a disk the game plays the same and forgets them when it is switched off.
+Stars, missions reached and the best score are kept in a file on the disk the game was loaded from. For that, make a disk with `python3 tools/build.py --disk` and start `skip.d64` instead. Started from `skip.prg` directly, the game may forget them when it is switched off: that depends on whether the emulator loads it from a disk.
 
 | Input | What it does |
 | --- | --- |
@@ -64,7 +64,7 @@ java -jar KickAss.jar main.asm -o skip.prg
 
 `python3 tools/build.py` does the same and keeps the symbols for the test programs. The program itself is not in the repository.
 
-SHA-256 of `skip.prg` from the unchanged source: `23dd4534a0f40bc788f1da7b8c61793ee4c4144be14a323ea72ebe5b61e16260`
+SHA-256 of `skip.prg` from the unchanged source: `879154a50ec2f9fd6f1aa7aa820b4a3d527aee3f4cc29e2a99aa0649256fe9fb`
 
 ## The source
 

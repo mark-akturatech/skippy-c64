@@ -72,7 +72,7 @@ The rodeo in `rodeo.asm` uses the same emus, but nothing else: it has a small lo
 
 `card.asm` shows the card after a rescue. A mission has three stars, `STAR_` bits in `data__star_list`: the patient, the joey, and at least `STAR_STEPS` steps left on the time bar without a lost life. A mission keeps its stars, so it can be played again for the missing ones.
 
-`records.asm` saves the stars, the last mission reached and the best score as `SKIP.REC`, while the card is shown or at the end of a game, and only when something is new. The KERNAL is switched in for this and needs pages 2 and 3, so the circle of light is worked out again afterwards. Without a drive the game goes on, and tries again the next time.
+`records.asm` saves the stars, the last mission reached and the best score as `SKIP.REC`, while the card is shown or at the end of a game, and only when something is new. The KERNAL is switched in for this and needs pages 2 and 3, so the circle of light is worked out again afterwards. When saving fails the game goes on, and tries again the next time. Only the drive the game came from is used, as the KERNAL noted it in `FA`. When it came from elsewhere, `load_records` writes an `RTS` over the start of `save_records`, because a drive that is still starting up can hold the KERNAL up for ever.
 
 ## The mine
 

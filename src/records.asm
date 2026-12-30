@@ -2,7 +2,7 @@
 .filenamespace records
 //----------------------------------------------------------------------------------------------------------------------
 // The records
-// Stars, the missions reached and the best score, kept in the file SKIP.REC on the disk in drive 8.
+// Stars, the missions reached and the best score, kept in the file SKIP.REC on the disk the game came from.
 //----------------------------------------------------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -12,7 +12,7 @@
 // Notes:
 // - The KERNAL is switched in for this. Its own variables in the zero page have been left alone by the game, so its
 //   vectors and the flag of the RS-232 are all it needs back.
-// - Without a drive or a disk nothing happens, and it is tried again the next time.
+// - When it fails, it is tried again the next time. A game that did not come from a disk has an RTS here instead.
 //----------------------------------------------------------------------------------------------------------------------
 save_records:
     lda flag__are_records_new
@@ -26,7 +26,7 @@ save_records:
     sta ENABL                           // or the serial bus waits for the RS-232 for ever
     sta MSGFLG
     lda #1
-    ldx #RECORD_DRIVE
+    ldx FA                              // still the drive the game came from
     ldy #1
     jsr SETLFS
     lda #RECORD_NAME_LENGTH + 3

@@ -55,6 +55,7 @@
 .label SIGVOL = $D418                   // Volume and filter mode
 .label STATUS = $90                     // KERNAL: status of the last input or output
 .label MSGFLG = $9D                     // KERNAL: which messages it prints
+.label FA = $BA                         // KERNAL: the device used last
 .label ENABL = $02A1                    // KERNAL: RS-232 at work
 .label RESTOR = $FF8A                   // KERNAL: sets its vectors
 .label SETLFS = $FFBA                   // KERNAL: file number, drive, secondary address

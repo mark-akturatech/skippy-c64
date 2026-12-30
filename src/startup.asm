@@ -207,10 +207,18 @@ spread_map_row:
 // Reads the records of earlier games from the disk, if there are any.
 // Notes:
 // - They are loaded to one side first: only a file with the right mark is believed.
+// - The disk is the one the game came from. A game that came from anywhere else keeps no records, and leaves the serial
+//   bus alone: a drive that is not ready could hold it up for ever.
 //----------------------------------------------------------------------------------------------------------------------
 load_records:
+    ldx FA
+    cpx #FIRST_DRIVE
+    bcs !next+
+    lda #RTS
+    sta records.save_records            // nothing will be saved either
+    rts
+!next:
     lda #1
-    ldx #RECORD_DRIVE
     ldy #0
     jsr SETLFS
     lda #records.RECORD_NAME_LENGTH
