@@ -1,0 +1,31 @@
+#importonce
+// Places in the world, in pixels, and the characters with moving water
+// Written by tools/gfx_world.py
+.const DOOR_X = 1032
+.const DOOR_Y = 494
+.var waterChars = List().add(228,231,252)
+.const WELL1_X = 776
+.const WELL1_Y = 244
+.const SONNY_X = 936
+.const SONNY_Y = 878
+.const CLANCY_X = 1736
+.const CLANCY_Y = 302
+.const JERRY_X = 360
+.const JERRY_Y = 238
+.const MARK_X = 1800
+.const MARK_Y = 846
+.const WELL2_X = 216
+.const WELL2_Y = 836
+.const MINE_X = 1304
+.const MINE_Y = 174
+.const MATT_X = 1800
+.const MATT_Y = 590
+// The mine: where its part of the map goes, in tiles, its size, its way out and who waits at its end
+.const CAVE_X = 40
+.const CAVE_Y = 14
+.const CAVE_COLUMNS = 45
+.const CAVE_ROWS = 33
+.const CAVE_DOOR_X = 1000
+.const CAVE_DOOR_Y = 318
+.const CAVE_END_X = 744
+.const CAVE_END_Y = 334

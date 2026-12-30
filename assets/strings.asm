@@ -1,0 +1,129 @@
+#importonce
+.filenamespace strings
+//----------------------------------------------------------------------------------------------------------------------
+// Everything that is written or said
+// The panel, its messages, the sayings of the speech bubbles and the title's lines.
+//----------------------------------------------------------------------------------------------------------------------
+
+// The panel's two rows without its changing parts.
+txt__panel_list:
+    .text " SCORE 0000000        LIVES 3  SAVED 00 "
+    .text "                                        "
+
+// Texts of the messages, padded to the same length.
+.var messageAddresses = List()
+
+// One message.
+.macro message_text(s) {
+    .eval messageAddresses.add(*)
+    .text s
+    .fill MESSAGE_LETTERS - s.size(), CHAR_SPACE
+}
+    message_text("SOMEONE NEEDS HELP!")
+    message_text("FETCH THE RANGER, SKIP!")
+    message_text("LEAD THE RANGER BACK!")
+    message_text("HURRY! NOT MUCH TIME!")
+    message_text("TOO LATE...")
+    message_text("THE RANGER IS STUCK!")
+    message_text("THE RANGER IS HURT!")
+    message_text("BUSH TUCKER! YUM!")
+    message_text("GAME OVER")
+    message_text("GO BACK FOR THE RANGER!")
+
+// Addresses of the messages.
+ptr__txt__message_lo_list:
+    .fill messageAddresses.size(), <messageAddresses.get(i)
+ptr__txt__message_hi_list:
+    .fill messageAddresses.size(), >messageAddresses.get(i)
+
+// The sayings: seven that every mission uses, then three to a mission: two from the patient, one from the ranger.
+.var sayingAddresses = List()
+
+// One saying. Letters are 1 to 26; the other signs follow the bubble's own characters.
+.macro saying_text(s) {
+    .eval sayingAddresses.add(*)
+    .for (var i = 0; i < s.size(); i++) {
+        .var c = s.charAt(i)
+        .var v = 0
+        .if (c == '\'') .eval v = 27
+        .if (c == '!') .eval v = 28
+        .if (c == '?') .eval v = 29
+        .if (c == ',') .eval v = 30
+        .if (c == '.') .eval v = 31
+        .if ((v == 0) && (c != ' ')) { .byte c } else { .byte v }
+    }
+    .byte $FF
+    .errorif s.size() > 34, "too long for a bubble: " + s
+}
+    saying_text("TCH TCH TCH!")
+    saying_text("WHAT'S THAT, SKIP?")
+    saying_text("LEAD THE WAY, SKIP!")
+    saying_text("GOOD ON YA, SKIP!")
+    saying_text("TA, SKIP! YOU BEAUTY!")
+    saying_text("SKIP NEEDS A LIE DOWN...")
+    saying_text("TCH TCH! ALL SAVED... FOR NOW!")
+    saying_text("SKIP! I FELL IN THE WELL!")
+    saying_text("GO AND GET SOME HELP!")
+    saying_text("KEVIN FELL IN THE WELL?")
+    saying_text("OW! A SPIDER BIT ME, SKIP!")
+    saying_text("GET THE RANGER! HURRY!")
+    saying_text("SONNY GOT BITTEN BY A SPIDER?")
+    saying_text("SKIP! A SNAKE BIT ME BUM!")
+    saying_text("DON'T LAUGH. GET HELP!")
+    saying_text("A SNAKE BIT CLANCY WHERE?")
+    saying_text("I'VE BENT THE CHOPPER, SKIP!")
+    saying_text("DON'T TELL... NO, DO TELL HIM!")
+    saying_text("JERRY BENT THE CHOPPER? AGAIN?")
+    saying_text("DINGOES PINCHED MY PANTS!")
+    saying_text("BRING HELP. AND PANTS!")
+    saying_text("THE DINGOES HAVE MARK'S PANTS?")
+    saying_text("SKIP! YOU WON'T BELIEVE THIS...")
+    saying_text("DIFFERENT WELL. SAME KEVIN.")
+    saying_text("KEVIN'S DOWN ANOTHER WELL?")
+    saying_text("THE OLD MINE CAVED IN, SKIP!")
+    saying_text("GET HELP BEFORE IT ALL GOES!")
+    saying_text("SONNY'S TRAPPED IN THE MINE?")
+    saying_text("POACHERS SHOT ME HAT, SKIP!")
+    saying_text("AND ME LEG. MOSTLY THE HAT!")
+    saying_text("POACHERS SHOT CLANCY'S HAT?")
+
+// Addresses of the sayings.
+ptr__txt__saying_lo_list:
+    .fill sayingAddresses.size(), <sayingAddresses.get(i)
+ptr__txt__saying_hi_list:
+    .fill sayingAddresses.size(), >sayingAddresses.get(i)
+
+// The words that dance.
+txt__dancing_words:
+    .text "BUSH RESCUE"
+
+// The two lines at the bottom.
+txt__title_keys:
+    .text "       PRESS FIRE TO START HOPPING      "
+txt__title_best:
+    .text "            BEST ROO       0            "
+
+// The lines that are typed.
+.var titleLineAddresses = List()
+
+// One line, centered.
+.macro title_line_text(s) {
+    .eval titleLineAddresses.add(*)
+    .errorif s.size() > 38, s
+    .var left = floor((38 - s.size())/2)
+    .fill left, CHAR_SPACE
+    .text s
+    .fill 38 - left - s.size(), CHAR_SPACE
+}
+    title_line_text("HELP ME, SKIP! YOU'RE MY ONLY HOPE!")
+    title_line_text("WHAT'S THAT, SKIP? KEVIN FELL IN?")
+    title_line_text("JOYSTICK IN PORT 2. FIRE = BIG HOP")
+    title_line_text("LAND ON THEIR HEADS. THEY HATE THAT.")
+    title_line_text("ROCKS STOP BULLETS. KANGAROOS DON'T.")
+    title_line_text("TCH TCH TCH!")
+
+// Addresses of the lines.
+ptr__txt__title_line_lo_list:
+    .fill titleLineAddresses.size(), <titleLineAddresses.get(i)
+ptr__txt__title_line_hi_list:
+    .fill titleLineAddresses.size(), >titleLineAddresses.get(i)

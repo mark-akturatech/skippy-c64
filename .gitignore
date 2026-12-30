@@ -1,0 +1,12 @@
+# The program itself: tools/build.py makes it.
+*.prg
+*.d64
+
+# What else KickAssembler and the tools write.
+build/
+*.sym
+*.vs
+*.dbg
+.source.txt
+.venv/
+__pycache__/

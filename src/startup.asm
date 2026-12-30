@@ -1,0 +1,287 @@
+#importonce
+.filenamespace startup
+//----------------------------------------------------------------------------------------------------------------------
+// Start-up
+// Puts the graphics where the VIC sees them and unpacks the map, once.
+//----------------------------------------------------------------------------------------------------------------------
+
+//----------------------------------------------------------------------------------------------------------------------
+// Builds the character sets, the sprite pictures and the map in their final places.
+// Notes:
+// - The program file is smaller than what it needs in memory: letters come from the ROM, pictures that look right are
+//   mirrored from those that look left, and the map is stored with one byte to a tile.
+//----------------------------------------------------------------------------------------------------------------------
+prepare_memory:
+    lda #MEMORY_CHARACTER_ROM           // character ROM visible: take the letters from it
+    sta R6510
+    ldx #0
+!loop:
+    lda CHARACTER_ROM,x                 // both halves of 64 characters
+    sta data__font_copy,x
+    lda CHARACTER_ROM+$100,x
+    sta data__font_copy+$100,x
+    inx
+    bne !loop-
+    lda #MEMORY_ALL_RAM                 // all RAM
+    sta R6510
+    copy_pages(data__mine_map, OTHER_MAP, ceil(CAVE_COLUMNS*CAVE_ROWS/256))
+    copy_pages(data__bush_charset, CHARSET_BUSH, 8)
+    copy_pages(data__title_charset, CHARSET_TITLE, 8)
+    ldx #0
+!loop:
+    lda data__font_copy,x
+    sta CHARSET_TEXT,x
+    lda data__font_copy+$100,x
+    sta CHARSET_TEXT+$100,x
+    lda charset_parts.data__panel_char_list,x
+    sta CHARSET_TEXT+$200,x
+    inx
+    bne !loop-
+    // speech bubble letters: the same font, with the letter cut out of white
+    ldx #0
+!loop:
+    lda data__font_copy,x
+    eor #$FF
+    sta CHARSET_BUSH,x
+    inx
+    cpx #27*8
+    bne !loop-
+    ldx #7
+!loop:
+    lda #$FF
+    sta CHARSET_BUSH,x
+    lda data__font_copy+39*8,x
+    eor #$FF
+    sta CHARSET_BUSH+27*8,x
+    lda data__font_copy+33*8,x
+    eor #$FF
+    sta CHARSET_BUSH+28*8,x
+    lda data__font_copy+63*8,x
+    eor #$FF
+    sta CHARSET_BUSH+29*8,x
+    lda data__font_copy+44*8,x
+    eor #$FF
+    sta CHARSET_BUSH+30*8,x
+    lda data__font_copy+46*8,x
+    eor #$FF
+    sta CHARSET_BUSH+31*8,x
+    dex
+    bpl !loop-
+    ldx #8*8-1
+!loop:
+    lda charset_parts.data__bubble_char_list,x
+    sta CHARSET_BUSH+32*8,x
+    dex
+    bpl !loop-
+    // sprites, then the mirrored ones
+    copy_pages(data__sprite_list, SPRITE_PICTURES, ceil(SPRITE_COUNT/4))
+    ldx #0
+mirror_picture:
+    stx temp__kept_1
+    lda data__mirrored_picture_list,x
+    jsr get_picture_address
+    lda ptr__work_1
+    sta ptr__work_2
+    lda ptr__work_1+1
+    sta ptr__work_2+1
+    lda temp__kept_1
+    clc
+    adc #SPRITE_COUNT
+    jsr get_picture_address
+    ldx temp__kept_1
+    lda flag__is_mirrored_hires_list,x
+    sta temp__kept_2
+    ldy #0
+mirror_row:
+    lda (ptr__work_2),y
+    jsr mirror_byte
+    iny
+    iny
+    sta (ptr__work_1),y
+    dey
+    lda (ptr__work_2),y
+    jsr mirror_byte
+    sta (ptr__work_1),y
+    iny
+    lda (ptr__work_2),y
+    jsr mirror_byte
+    dey
+    dey
+    sta (ptr__work_1),y
+    iny
+    iny
+    iny
+    cpy #63                             // bytes of a picture
+    bne mirror_row
+    ldx temp__kept_1
+    inx
+    cpx #MIRRORED_COUNT
+    bne mirror_picture
+    ldx #0                              // logo letters
+!loop:
+    lda data__title_letter_list,x
+    sta SPRITE_PICTURES+SPRITE_LETTERS*64,x
+    lda data__title_letter_list+$40,x
+    sta SPRITE_PICTURES+SPRITE_LETTERS*64+$40,x
+    inx
+    bne !loop-
+    lda #63
+    sta temp__kept_1
+spread_map_row:
+    lda temp__kept_1                    // from MAP + 128 * row
+    lsr
+    ora #>MAP
+    sta ptr__work_1+1
+    lda #0
+    ror
+    sta ptr__work_1
+    lda temp__kept_1                    // to MAP + 256 * row
+    clc
+    adc #>MAP
+    sta ptr__work_2+1
+    lda #0
+    sta ptr__work_2
+    ldx #127
+!loop:
+    txa
+    tay
+    lda (ptr__work_1),y
+    pha
+    txa
+    asl
+    tay
+    pla
+    sta (ptr__work_2),y
+    iny
+    sta (ptr__work_2),y
+    dex
+    bpl !loop-
+    dec temp__kept_1
+    bpl spread_map_row
+    lda #0
+    sta IRQ_VECTOR+1
+    lda #<ignore_nmi
+    sta NMI_VECTOR
+    lda #>ignore_nmi
+    sta NMI_VECTOR+1
+    lda #MEMORY_RAM_AND_IO              // RAM and I/O, no ROM
+    sta R6510
+    lda #%0011_1111
+    sta C2DDRA
+    lda #%0011_1100                     // VIC sees $C000-$FFFF
+    sta CI2PRA
+    lda #0
+    sta ptr__map_row
+    sta ptr__map_tile
+    sta ptr__way_row
+    lda #$A7
+    sta data__random_lo
+    sta data__random_hi
+    rts
+
+// The RESTORE key does nothing.
+ignore_nmi:
+    rti
+
+//----------------------------------------------------------------------------------------------------------------------
+// Copies whole pages.
+// Requires:
+// - from, to: addresses
+// - n: number of pages of 256 bytes
+//----------------------------------------------------------------------------------------------------------------------
+.macro copy_pages(from, to, n) {
+    ldx #0
+!loop:
+    .for (var i = 0; i < n; i++) {
+        lda from + i*256,x
+        sta to + i*256,x
+    }
+    inx
+    beq !next+
+    jmp !loop-
+!next:
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+// Works out where a sprite picture lies.
+// Requires:
+// - A: picture number
+// Mutates:
+// - ptr__work_1: its address
+//----------------------------------------------------------------------------------------------------------------------
+get_picture_address:
+    sta ptr__work_1+1
+    lda #0
+    lsr ptr__work_1+1
+    ror
+    lsr ptr__work_1+1
+    ror
+    sta ptr__work_1
+    lda ptr__work_1+1
+    clc
+    adc #>SPRITE_PICTURES
+    sta ptr__work_1+1
+    rts
+
+//----------------------------------------------------------------------------------------------------------------------
+// Turns a byte of a sprite picture round.
+// Requires:
+// - A: the byte
+// - temp__kept_2: 1 for a hi-res picture, whose single bits change places; 0 for multicolor, whose bit pairs do
+// Preserves:
+// - Y
+// Mutates:
+// - A: the mirrored byte
+//----------------------------------------------------------------------------------------------------------------------
+mirror_byte:
+    sta temp__1
+    lda temp__kept_2
+    beq mirror_bit_pairs
+    lda #0
+    ldx #8
+!loop:
+    lsr temp__1
+    rol
+    dex
+    bne !loop-
+    rts
+mirror_bit_pairs:
+    lda #0
+    ldx #4
+!loop:
+    asl
+    asl
+    sta temp__2
+    lda temp__1
+    and #3
+    ora temp__2
+    lsr temp__1
+    lsr temp__1
+    dex
+    bne !loop-
+    rts
+
+// The pictures to be mirrored at start-up, and for each of them whether it is hi-res.
+data__mirrored_picture_list:
+    .fill MIRRORED_COUNT, mirroredPictures.get(i)
+flag__is_mirrored_hires_list:
+    .fill MIRRORED_COUNT, mirroredHires.get(i)
+
+//----------------------------------------------------------------------------------------------------------------------
+// A 16-bit shift register with feedback.
+// Preserves:
+// - X
+// - Y
+// Mutates:
+// - A: random byte
+//----------------------------------------------------------------------------------------------------------------------
+get_random:
+    lda data__random_lo                 // 16-bit shift register
+    asl
+    rol data__random_hi
+    bcc !skip+
+    eor #$2D
+!skip:
+    sta data__random_lo
+    eor data__random_hi
+    rts

@@ -1,0 +1,85 @@
+# Skip! Bush Rescue: terminology
+
+The following terms are used in every label and comment. A banned synonym (`Not:`) is never used.
+
+- `Skip`: The kangaroo the player steers. Not: roo, skippy.
+- `Patient`: The person in trouble in a mission. Not: victim.
+- `Ranger`: The man who follows Skip and helps the patient.
+- `Mission`: One person to save. Not: level.
+- `Phase`: What has to be done now in a mission: search, fetch or escort.
+- `Escort`: The phase in which the ranger follows Skip.
+- `Round`: All eight missions, played once.
+- `Goal`: What ends a phase; for the volume, where it moves to.
+- `Heart`: What a bite or a bullet costs. Three hearts are a life.
+- `Life`: A try at a mission. The game ends with the last one.
+- `Time Bar`: The bar in the panel that shows how long the patient can hold on.
+- `Bonus`: Points for the time that is left after a rescue.
+- `Hop`: How Skip moves: little hops with the stick, a big hop with FIRE. Not: jump.
+- `Rest`: The frames before Skip can do the next big hop.
+- `Entity`: Anything that moves in the world: Skip, the ranger, an enemy or a bullet. Not: object, actor.
+- `Enemy`: What bites or shoots: dingo, snake, spider, poacher or chopper.
+- `Dingo`: An enemy that hunts in a pack.
+- `Pack`: Dingoes that came together and think together.
+- `Post`: The place around Skip a dingo takes before the pack rushes in.
+- `Rush`: The pack closing in.
+- `Prey`: Who an enemy is after: Skip or the ranger.
+- `Snake`: An enemy that winds along and strikes.
+- `Strike`: A snake's sudden rush.
+- `Spider`: An enemy that sits and scuttles.
+- `Scuttle`: A spider's sudden run.
+- `Poacher`: An enemy with a gun. Not: gunman, shooter.
+- `Chopper`: A helicopter: the poachers' or the one that flies the patient out. Its front and rear are two sprites. Not: helicopter.
+- `Tucker`: Bush tucker: berries that give a heart back.
+- `Puff`: The dust an enemy leaves when Skip lands on it.
+- `Detour`: Walking along an obstacle for a while.
+- `Hurry`: The ranger's faster walk; also the message when time is short.
+- `Slot`: A place for something that is shown with one of the shared sprites.
+- `Queue`: The sorted sprite list; also the tiles the way map still has to leave.
+- `Sign`: The sprite that shows the way: HELP or an arrow. It bobs. Not: marker.
+- `Camera`: The place of the playfield's top left corner in the world.
+- `Bush`: The world and its characters: grass, tracks, trees, rocks and rivers.
+- `Nature`: What a tile is like: free, grass, low, water, tall or log.
+- `Way`: The shortest path to Skip on foot, and the map of arrows that shows it. Not: path.
+- `Panel`: The two rows above the playfield. Not: status area.
+- `Saying`: One line in a speech bubble.
+- `Speaker`: Who the bubble belongs to.
+- `Bubble`: The white box with what somebody says.
+- `Cry`: What a patient says when Skip finds them.
+- `Tch`: The noise Skip talks with.
+- `Howl`: The pack's signal to rush.
+- `Bop`: The sound when Skip lands on a head.
+- `Sway`: The slow swing of the letters on the title screen.
+- `Dance`: The hopping of the small letters on the title screen.
+- `Shade`: The black that all bush characters share.
+- `Aboard`: A patient who is in the chopper.
+- `Kid`: The picture of a patient in a well.
+- `Hat`: The hi-hat of the drums.
+- `Flick`: An octave that falls at the start of a note.
+- `Melody`: The first voice of a tune.
+- `Rescue`: Bringing the ranger to the patient; also the chopper that comes then.
+- `Bob`: The sign's little move up and down.
+- `Grass`: Ground that slows Skip down.
+- `River`: Water a big hop has to clear.
+- `Story`: The three sayings of a mission: the patient's two and the ranger's guess.
+- `Patience`: How long the pack waits before it rushes in.
+- `Wipe`: To take a bubble or a line of text off the screen.
+- `Dancing Words`: BUSH RESCUE on the title screen.
+- `Sky`: The colors behind the title.
+- `Rear`: The back half of a chopper.
+- `Eyes`: What is seen of an animal in the dark.
+- `Night`: A mission in which only a circle around Skip is lit.
+- `Daylight`: The colors of a mission: by day, at night or in the mine.
+- `Dark`: Outside the circle of light.
+- `Exclamation Mark`: The fifth letter of the title.
+- `Lit`: Inside the circle of light.
+- `Mine`: The maze under the ground in mission 7. Not: dungeon.
+- `Cave`: The mine's part of the map.
+- `Mouth`: Where Skip goes into the mine and out again.
+- `Glide`: A step that enters no other tile.
+- `Left Behind`: The ranger when he cannot see Skip.
+- `Restart`: Where and how a mission begins, also after a lost life.
+- `Bite`: An enemy touching Skip or the ranger.
+- `Arrival`: Where Skip and the ranger stand after they have gone through the mouth.
+- `Thought`: An enemy making up its mind; there is one in a frame.
+- `Center`: The middle of the circle of light.
+- `Darken`: To write the dark into a screen.
