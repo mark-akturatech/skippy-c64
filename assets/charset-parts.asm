@@ -5,7 +5,7 @@
 // Drawn here bit by bit; the letters come from the character ROM.
 //----------------------------------------------------------------------------------------------------------------------
 
-// The panel's own characters, from CHAR_BAR on: nine lengths of the bar, a full heart and an empty one.
+// The panel's own characters, from CHAR_BAR on: nine lengths of the bar, hearts and signs.
 data__panel_char_list:
     .fill 8, 0
     .for (var steps = 1; steps < 9; steps++) {
@@ -15,7 +15,12 @@ data__panel_char_list:
     }
     .byte %01100110, %11111111, %11111111, %11111111, %01111110, %00111100, %00011000, 0
     .byte %01100110, %10011001, %10000001, %10000001, %01000010, %00100100, %00011000, 0
-    .fill 256 - 11*8, 0
+    .byte %00001100, %00001110, %00011111, %00111100, %01111000, %11111000, %01101100, %11001110  // Skip
+    .byte %00000110, %00011110, %01111100, %11111100, %11111000, %11110000, %10000000, 0          // a leaf
+    .byte %00011000, %00111100, %01100110, %11000011, %11000011, %10000001, 0, 0                  // the boomerang
+    .byte %11000110, %11101110, %01111100, %01010100, %01111100, %00111000, %00010000, 0          // the joey
+    .byte %00010000, %00010000, %11111110, %01111100, %00111000, %01101100, %01000100, 0          // a star
+    .fill 256 - 16*8, 0
 
 // Characters 32 to 39 of the bush: corners, tail, top and bottom edge of a bubble.
 data__bubble_char_list:

@@ -42,6 +42,6 @@ data__song:
 // The tune of each song. A sound effect starts one too, which is never played.
 data__tune_list:
     .byte TUNE_TITLE, TUNE_GAME, TUNE_DEATH
-    .fill 11, TUNE_GAME
+    .fill 16, TUNE_GAME
 
 #import "../src/sound.asm"

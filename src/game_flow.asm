@@ -51,16 +51,24 @@ begin_mission:
 play_loop:
     jsr display.start_frame
     jsr skip.read_joystick
+    lda cnt__hit_stop
+    beq !skip+
+    dec cnt__hit_stop
+    jmp finish_play_loop
+!skip:
     jsr skip.move_skip
     jsr ranger.move_ranger
     jsr enemies.spawn_enemy
+    jsr enemies.run_stampede
     jsr enemies.move_enemies
     jsr enemies.move_bullets
+    jsr bonus.run_extras
     jsr run_time_bar
     jsr light.run_daylight
     jsr panel.run_message
     jsr mine.check_mine_mouth
     jsr check_goals
+finish_play_loop:
     jsr display.finish_frame
     lda state__game
     beq play_loop
@@ -70,6 +78,10 @@ play_loop:
 end_game:
     jsr finish_game
     jmp show_title
+
+// Frames for which nobody moves: a landing on a head has weight.
+cnt__hit_stop:
+    .byte 0
 
 // How play_loop goes on: GAME_PLAYING, GAME_NEXT_MISSION or GAME_OVER.
 state__game:
@@ -83,7 +95,8 @@ init_game:
     sta state__restart_phase
     sta idx__mission
     sta cnt__rounds
-    sta cnt__saved
+    sta bonus.cnt__leaves
+    sta bonus.cnt__boomerang_hits
     sta data__score_list
     sta data__score_list+1
     sta data__score_list+2
@@ -114,12 +127,18 @@ start_mission:
     sta state__game
     sta skip.idx__hop
     sta skip.cnt__hurt
+    sta skip.cnt__chain
+    sta cnt__hit_stop
     sta enemies.flag__is_pack_hunting
     sta state__patient
     lda #60
     sta enemies.cnt__pack_patience
     lda #120
     sta enemies.cnt__spawn_delay
+    lda state__restart_phase
+    bne !skip+
+    jsr bonus.prepare_extras            // not after a lost life on the way back
+!skip:
     ldx idx__mission
     lda data__mission_time_step_list,x
     sta param__time_step_frames
@@ -319,6 +338,8 @@ check_patient_found:
     sta state__phase
     sta state__restart_phase            // from now on a lost life leads back to here
     jsr keep_restart_place
+    lda #STAMPEDE_WAIT
+    sta enemies.cnt__stampede_delay
     lda #$10
     jsr panel.add_score
     ldx #MESSAGE_FETCH
@@ -404,8 +425,6 @@ rescue_patient:
     jsr display.finish_frame
     dec cnt__bonus_steps
     bne !loop-
-    inc cnt__saved
-    jsr panel.draw_saved
     lda cnt__hearts
     cmp #HEARTS_MAX
     bcs !skip+
@@ -556,15 +575,17 @@ data__patient_animation_list:
 data__patient_color_list:
     .byte YELLOW, BLUE, LIGHT_BLUE, BLUE, WHITE, YELLOW, CYAN, LIGHT_BLUE
 
-// Enemies at once in each mission; there may be two more while the ranger is led.
+// Enemies at once in each mission, and while the ranger is led.
 data__mission_enemy_limit_list:
-    .byte 3, 5, 6, 5, 7, 7, 8, 8
+    .byte 3, 4, 4, 5, 6, 6, 7, 7
+data__escort_enemy_limit_list:
+    .byte 4, 6, 6, 6, 7, 7, 8, 8
 
 // Dingoes that come together in each mission.
 data__mission_pack_size_list:
     .byte 2, 3, 3, 4, 5, 4, 5, 6
 
-// Frames between two enemies in each mission; half of it while the ranger is led.
+// Frames between two enemies in each mission; five eighths of it while the ranger is led.
 data__mission_spawn_delay_list:
     .byte 113, 100, 90, 83, 77, 73, 67, 60
 
@@ -591,8 +612,10 @@ idx__mission:
 cnt__rounds:
     .byte 0
 
-// People saved in this game.
-cnt__saved:
+// Stars earned so far in all missions, and the longest chain of heads in this one.
+cnt__stars:
+    .byte 0
+cnt__best_chain:
     .byte 0
 
 // Lives left.

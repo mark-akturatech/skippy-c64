@@ -16,8 +16,10 @@ WHAT = {
     "SPLASH": "Splash in the river, step {n}", "EYES": "Eyes of an animal in the dark",
     "CHOPPER_FRONT": "Front half of a chopper facing left, rotor position {n}",
     "CHOPPER_REAR": "Rear half of a chopper facing left, rotor position {n}",
-    "TUCKER": "Bush tucker: berries, which give a heart back"}
-SINGLE_PIXELS = {"HELP", "ARROW", "SHADOW", "BULLET", "PUFF", "SPLASH", "EYES"}
+    "TUCKER": "Bush tucker: berries, which give a heart back", "TEA": "Billy tea, which gives time",
+    "EMU": "Emu running left, step {n}", "JOEY": "The lost joey, step {n}", "RIDER": "The joey on Skip's back, facing left",
+    "BOOMERANG": "The boomerang, quarter turn {n}", "POINTS": "Points for a bounce: {n}", "JOEY_SIGN": "Sign at the edge of the screen: the joey is over there"}
+SINGLE_PIXELS = {"HELP", "ARROW", "SHADOW", "BULLET", "PUFF", "SPLASH", "EYES", "BOOMERANG", "POINTS", "JOEY_SIGN"}
 
 
 def constant(name):
@@ -35,17 +37,20 @@ def picture(data, hires):
     return lines + ["    .byte 0", ""]
 
 
-def write_sprites(names, frames):
+def write_sprites(names, frames, main):
+    """The first `main` pictures lie in one block and are numbered here. The numbers of the others are in const.asm."""
     numbers = ["#importonce", "// Numbers of the sprite pictures, in the order of sprites.asm", "// Written by tools/gfx_sprites.py"]
     out = ["#importonce", "// Sprite pictures: 63 bytes and one that is not shown. Written by tools/gfx_sprites.py", ""]
     for i, (name, data) in enumerate(zip(names, frames)):
-        n = constant(name); kind, step, part = re.match(r"SPRITE_([A-Z_]+?)(?:_(\d))?(?:_(LINE|BODY))?$", n).groups()
+        n = constant(name); kind, step, part = re.match(r"SPRITE_([A-Z_]+?)(?:_(\d+|\d_UP))?(?:_(LINE|BODY))?$", n).groups()
         hires = part == "LINE" or kind in SINGLE_PIXELS
         text = WHAT[kind].format(n=step) + {"LINE": ": the outline in single pixels", "BODY": ": the body in multicolor", None: ""}[part]
+        if i == main: out += ["// The list of the pictures that lie apart starts here.", "data__extra_sprite_list:"]
         if i == 0: out += ["// The list of sprite pictures starts here.", "data__sprite_list:"]
         out += [f"// {text}.", f"data__{n.lower()}:"] + picture(data, hires)
-        numbers.append(f".const {n} = {i}")
-    numbers.append(f".const SPRITE_COUNT = {len(names)}")
+        if i < main: numbers.append(f".const {n} = {i}")
+    numbers.append(f".const SPRITE_COUNT = {main}")
+    numbers.append(f".const EXTRA_SPRITE_COUNT = {len(names)-main}")
     open(f"{ASSETS}/sprites.asm", "w").write("\n".join(out)); open(f"{ASSETS}/sprite-numbers.asm", "w").write("\n".join(numbers) + "\n")
 
 

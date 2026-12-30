@@ -14,6 +14,7 @@ clear_enemies:
     dex
     bpl !loop-
     sta cnt__pack_to_come
+    sta cnt__emus_to_come
     rts
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -23,6 +24,8 @@ clear_enemies:
 // - A pack of dingoes comes one after the other from the same side.
 //----------------------------------------------------------------------------------------------------------------------
 spawn_enemy:
+    lda cnt__emus_to_come               // nobody gets in the way of a stampede
+    bne return_from_spawn_enemy
     dec cnt__spawn_delay
     beq !skip+
 return_from_spawn_enemy:
@@ -33,18 +36,17 @@ return_from_spawn_enemy:
     ldy game_flow.state__phase
     cpy #PHASE_ESCORT
     bne !next+
-    lsr                                 // twice as many while the ranger is led
+    lsr                                 // five eighths of it while the ranger is led
+    sta temp__1
+    lsr
+    lsr
+    adc temp__1
 !next:
     sta cnt__spawn_delay
     lda game_flow.data__mission_enemy_limit_list,x
-    cpy #PHASE_ESCORT                   // and two more of them
+    cpy #PHASE_ESCORT                   // and more at once
     bne !skip+
-    clc
-    adc #2
-!skip:
-    cmp #ENEMY_COUNT+1
-    bcc !skip+
-    lda #ENEMY_COUNT
+    lda game_flow.data__escort_enemy_limit_list,x
 !skip:
     sta temp__3
     ldx #ENEMY_COUNT-1                  // count them and find a free place
@@ -88,6 +90,15 @@ choose_enemy:
     cmp #HEARTS_MAX
     bcs !skip+
     lda #KIND_TUCKER
+    bne check_chopper
+!skip:
+    jsr movement.get_random
+    and #3
+    bne !skip+
+    lda game_flow.cnt__time_left        // and somebody has left the billy on when time is short
+    cmp #STAR_STEPS
+    bcs !skip+
+    lda #KIND_TEA
     bne check_chopper
 !skip:
     jsr movement.get_random
@@ -269,9 +280,10 @@ move_enemy:
     cmp #KIND_PUFF
     bne !skip+
     inc cnt__entity_time_list,x
-    lda cnt__entity_time_list,x
-    cmp #15
-    bcc return_from_move_enemy
+    ldy state__entity_list,x
+    lda data__puff_frames_list,y
+    cmp cnt__entity_time_list,x
+    bcs return_from_move_enemy
     lda #0
     sta data__entity_kind_list,x
 return_from_move_enemy:
@@ -296,15 +308,13 @@ return_from_move_enemy:
     ldx idx__entity
     lda data__entity_kind_list,x
     beq return_from_move_enemy
-    cmp #KIND_PUFF
-    beq return_from_move_enemy
-    cmp #KIND_TUCKER
-    beq return_from_move_enemy
-    bne think
+    cmp #KIND_TUCKER                    // food and dust do not move
+    bcs return_from_move_enemy
+    bcc think
 check_ranger:
     lda data__entity_kind_list,x
     cmp #KIND_TUCKER
-    beq return_from_move_enemy
+    bcs return_from_move_enemy
     lda data__entity_x_lo_list,x
     sec
     sbc data__entity_x_lo_list+ENTITY_RANGER
@@ -358,8 +368,8 @@ step_enemy:
     ldy #TILE_LOW+TILE_WATER+TILE_TALL
     lda data__entity_kind_list,x
     cmp #KIND_CHOPPER
-    bne !skip+
-    ldy #0                              // it flies
+    bcc !skip+
+    ldy #0                              // it flies, and nothing stops an emu
 !skip:
     sty param__blocking_tiles
     jsr movement.move_entity
@@ -378,9 +388,9 @@ step_enemy:
 call_think_routine:
     jmp (ptr__work_1)
 
-// How each kind of enemy thinks, from KIND_DINGO to KIND_CHOPPER.
+// How each kind of enemy thinks, from KIND_DINGO to KIND_EMU.
 ptr__think_list_fn:
-    .word think_dingo, think_snake, think_spider, think_poacher, think_chopper
+    .word think_dingo, think_snake, think_spider, think_poacher, think_chopper, return_from_touch_skip
 
 //----------------------------------------------------------------------------------------------------------------------
 // Looks at Skip from an entity.
@@ -420,13 +430,19 @@ touch_skip:
     lda data__entity_kind_list,x
     cmp #KIND_TUCKER
     beq eat_tucker
+    cmp #KIND_TEA
+    beq drink_tea
     cmp #KIND_CHOPPER
     beq return_from_touch_skip
     lda skip.idx__hop
     bne !skip+
     lda skip.cnt__hurt
     bne return_from_touch_skip
+    lda data__entity_kind_list,x
+    cmp #KIND_EMU                       // an emu just runs on
+    beq !next+
     jsr back_off
+!next:
     jmp skip.hurt_skip
 !skip:
     cmp #16                             // coming down on its head
@@ -434,18 +450,28 @@ touch_skip:
     lda skip.data__skip_height
     cmp #15
     bcs return_from_touch_skip
-    lda #SOUND_BOP
-    jsr sound.play_sound
-    lda #$10
-    jsr panel.add_score
+    jsr skip.bounce_on                  // Y = what this one is worth
     ldx idx__entity
+    // fall through
+
+//----------------------------------------------------------------------------------------------------------------------
+// Turns an enemy into a puff of dust, then into the points it was worth.
+// Requires:
+// - X: entity
+// - Y: place of the points in data__award_list
+// Preserves:
+// - X
+//----------------------------------------------------------------------------------------------------------------------
+knock_out:
     lda #KIND_PUFF
     sta data__entity_kind_list,x
+    tya
+    sta state__entity_list,x
     lda #0
     sta cnt__entity_time_list,x
-    sta state__entity_list,x
-    lda #skip.SHORT_HOP
-    sta skip.idx__hop
+    stx temp__4
+    jsr panel.add_award
+    ldx temp__4
 return_from_touch_skip:
     rts
 remove_lost_enemy:
@@ -461,6 +487,162 @@ eat_tucker:
     jsr panel.draw_hearts
     ldx #MESSAGE_TUCKER
     jmp panel.show_message
+drink_tea:
+    lda #0
+    sta data__entity_kind_list,x
+    lda #SOUND_CALL
+    jsr sound.play_sound
+    lda game_flow.cnt__time_left
+    clc
+    adc #TEA_STEPS
+    sta game_flow.cnt__time_left        // it only turns up when that much fits in
+    jsr panel.draw_time_bar
+    ldx #MESSAGE_TEA
+    jmp panel.show_message
+
+//----------------------------------------------------------------------------------------------------------------------
+// Lets a mob of emus run across the screen, once in a mission: hard to avoid, and good to hop along on.
+// Notes:
+// - It comes while Skip is on his way to the ranger. A row without trees and water has to be found for it first.
+// - All other animals are gone at once. Who would stay?
+//----------------------------------------------------------------------------------------------------------------------
+run_stampede:
+    lda cnt__emus_to_come
+    beq !skip+
+    jmp let_emu_come
+!skip:
+    lda game_flow.state__phase
+    cmp #PHASE_FETCH
+    bne !return+
+    lda mine.flag__is_in_mine
+    bne !return+
+    lda cnt__stampede_delay             // 0: it has been
+    beq !return+
+    cmp #1
+    beq find_stampede_row
+    dec cnt__stampede_delay
+!return:
+    rts
+find_stampede_row:
+    lda cnt__frame                      // one row in a frame: his own, then those around it
+    and #7
+    tay
+    lda data__stampede_row_list,y
+    clc
+    adc data__entity_y_lo_list+ENTITY_SKIP
+    sta data__stampede_y
+    sta data__probe_y_lo
+    lda data__entity_y_hi_list+ENTITY_SKIP
+    adc #0
+    sta data__stampede_y+1
+    sta data__probe_y_hi
+    lda data__camera_x_lo
+    sta data__probe_x_lo
+    lda data__camera_x_hi
+    sta data__probe_x_hi
+    ldx #20                             // tiles across the screen
+!loop:
+    jsr movement.get_tile_nature
+    and #TILE_TALL+TILE_WATER
+    bne !return-
+    lda data__probe_x_lo
+    clc
+    adc #16
+    sta data__probe_x_lo
+    bcc !skip+
+    inc data__probe_x_hi
+!skip:
+    dex
+    bne !loop-
+    stx cnt__stampede_delay
+    ldx #ENTITY_BULLET-1
+!loop:
+    lda data__entity_kind_list,x
+    beq !skip+
+    lda #KIND_PUFF
+    sta data__entity_kind_list,x
+    lda #0
+    sta cnt__entity_time_list,x
+    lda #AWARD_NONE
+    sta state__entity_list,x
+!skip:
+    dex
+    cpx #ENTITY_ENEMY-1
+    bne !loop-
+    lda #STAMPEDE_EMUS
+    sta cnt__emus_to_come
+    lda #STAMPEDE_WARNING
+    sta cnt__emu_delay
+    jsr movement.get_random
+    and #1
+    sta data__spawn_side
+    lda #SOUND_RUMBLE
+    jsr sound.play_sound
+    ldx #MESSAGE_STAMPEDE
+    jmp panel.show_message
+let_emu_come:
+    dec cnt__emu_delay
+    bne !return-
+    lda #STAMPEDE_SPACING
+    sta cnt__emu_delay
+    dec cnt__emus_to_come
+    lda cnt__emus_to_come
+    clc
+    adc #ENTITY_ENEMY                   // the first places: all are free by now
+    tax
+    sta idx__entity
+    lda #KIND_EMU
+    sta data__spawn_kind
+    jsr set_up_enemy
+    lda data__stampede_y
+    sta data__entity_y_lo_list,x
+    lda data__stampede_y+1
+    sta data__entity_y_hi_list,x
+    ldy data__spawn_side
+    lda data__camera_x_lo
+    clc
+    adc data__spawn_x_lo_list,y
+    sta data__entity_x_lo_list,x
+    lda data__camera_x_hi
+    adc data__spawn_x_hi_list,y
+    sta data__entity_x_hi_list,x
+    lda data__emu_speed_lo_list,y
+    sta data__entity_speed_x_lo_list,x
+    lda data__emu_speed_hi_list,y
+    sta data__entity_speed_x_hi_list,x
+    tya
+    eor #1
+    sta flag__is_entity_facing_right_list,x
+    rts
+
+// Speed of an emu that comes from the left, then from the right.
+data__emu_speed_lo_list:
+    .byte <SPEED_EMU, <[-SPEED_EMU]
+data__emu_speed_hi_list:
+    .byte >SPEED_EMU, >[-SPEED_EMU]
+
+// Rows that are tried for a stampede, in pixels below Skip.
+data__stampede_row_list:
+    .byte 0, 8, 0, 16, 0, 24, 0, 32
+
+// Row of the stampede, in pixels.
+data__stampede_y:
+    .word 0
+
+// Frames until the stampede of this mission, 0 when it has been.
+cnt__stampede_delay:
+    .byte 0
+
+// Emus still to come, and frames until the next.
+cnt__emus_to_come:
+    .byte 0
+cnt__emu_delay:
+    .byte 0
+
+// Frames a puff stays, by its state: with points for a while longer.
+data__puff_frames_list:
+    .fill AWARD_COUNT, 44
+    .byte 15, 15
 
 //----------------------------------------------------------------------------------------------------------------------
 // Sends an enemy that has bitten away from its target for a second.
@@ -498,23 +680,25 @@ back_off:
 touch_ranger:
     lda game_flow.state__phase
     cmp #PHASE_ESCORT
-    bne return_from_touch_skip
+    bne return_from_touch_ranger
     lda data__entity_kind_list,x
     cmp #KIND_CHOPPER
-    beq return_from_touch_skip
+    beq return_from_touch_ranger
     ldy #ENTITY_RANGER
     jsr game_flow.aim_at_entity
     jsr movement.look_at_target
     lda data__distance_x
     cmp #10
-    bcs return_from_touch_skip
+    bcs return_from_touch_ranger
     lda data__distance_y
     cmp #9
-    bcs return_from_touch_skip
+    bcs return_from_touch_ranger
     lda ranger.cnt__ranger_safe
-    bne return_from_touch_skip
+    bne return_from_touch_ranger
     jsr back_off
     jmp ranger.hit_ranger
+return_from_touch_ranger:
+    rts
 
 //----------------------------------------------------------------------------------------------------------------------
 // Decides for all dingoes together.
@@ -1063,7 +1247,7 @@ show_splash:
     sta data__entity_y_hi_list+ENTITY_ENEMY
     lda #KIND_PUFF
     sta data__entity_kind_list+ENTITY_ENEMY
-    lda #1
+    lda #AWARD_SPLASH
     sta state__entity_list+ENTITY_ENEMY
     lda #0
     sta cnt__entity_time_list+ENTITY_ENEMY

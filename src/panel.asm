@@ -2,7 +2,7 @@
 .filenamespace panel
 //----------------------------------------------------------------------------------------------------------------------
 // The panel
-// The two rows above the playfield: score, hearts, lives, people saved, messages and the time bar.
+// The two rows above the playfield: score, hearts, lives, extras, messages and the time bar.
 //----------------------------------------------------------------------------------------------------------------------
 
 // Draws the whole panel on both screens.
@@ -19,15 +19,19 @@ draw_panel:
     jsr draw_score
     jsr draw_hearts
     jsr draw_lives
-    jsr draw_saved
+    jsr draw_leaves
+    jsr draw_stars
     jmp draw_time_bar
 
-// Colors of the panel's two rows: score, hearts, lives, people saved, then the message and the bar.
+// Colors of the panel's two rows: score, hearts, lives, leaves, boomerang, joey, stars, then the message and the bar.
 data__panel_color_list:
-    .fill 14, YELLOW
-    .fill 7, RED
-    .fill 9, CYAN
-    .fill 10, LIGHT_GREEN
+    .fill 9, YELLOW
+    .fill 6, RED
+    .fill 4, ORANGE
+    .fill 5, LIGHT_GREEN
+    .fill 4, YELLOW
+    .fill 5, DARK_GRAY
+    .fill 7, YELLOW
     .fill 27, WHITE
     .fill 13, GREEN
 
@@ -65,7 +69,7 @@ data__panel_color_list:
 
 // Writes the score. The last digit is always 0 and belongs to the panel.
 draw_score:
-    show_digits(game_flow.data__score_list, 3, 7)
+    show_digits(game_flow.data__score_list, 3, 1)
 
 //----------------------------------------------------------------------------------------------------------------------
 // Adds points and shows the score.
@@ -73,18 +77,42 @@ draw_score:
 // - A: points in tens, two packed digits
 //----------------------------------------------------------------------------------------------------------------------
 add_score:
+    ldy #0
+    sty temp__points_hi
+add_points:
     sed
     clc
     adc game_flow.data__score_list+2
     sta game_flow.data__score_list+2
     lda game_flow.data__score_list+1
-    adc #0
+    adc temp__points_hi
     sta game_flow.data__score_list+1
     lda game_flow.data__score_list
     adc #0
     sta game_flow.data__score_list
     cld
     jmp draw_score
+
+//----------------------------------------------------------------------------------------------------------------------
+// Adds the points of an award.
+// Requires:
+// - Y: place in data__award_list
+//----------------------------------------------------------------------------------------------------------------------
+add_award:
+    lda data__award_hi_list,y
+    sta temp__points_hi
+    lda data__award_list,y
+    jmp add_points
+
+// What an enemy can be worth, in tens as packed digits: 100 to 1600, an extra life, nothing.
+data__award_list:
+    .byte $10, $20, $40, $80, $60, 0, 0
+data__award_hi_list:
+    .byte 0, 0, 0, 0, $01, 0, 0
+
+// High digits of the points being added.
+temp__points_hi:
+    .byte 0
 
 // Shows the hearts.
 draw_hearts:
@@ -95,8 +123,8 @@ draw_hearts:
     bcc !skip+
     lda #CHAR_EMPTY_HEART
 !skip:
-    sta SCREEN_A+16,x
-    sta SCREEN_B+16,x
+    sta SCREEN_A+11,x
+    sta SCREEN_B+11,x
     inx
     cpx #HEARTS_MAX
     bne !loop-
@@ -106,14 +134,39 @@ draw_hearts:
 draw_lives:
     lda game_flow.cnt__lives
     ora #CHAR_DIGIT_0
-    sta SCREEN_A+28
-    sta SCREEN_B+28
+    sta SCREEN_A+17
+    sta SCREEN_B+17
     rts
 
-// Shows how many people have been saved.
-draw_saved:
+// Shows the leaves, what the boomerang is good for, and whether the joey is there.
+draw_leaves:
+    lda bonus.cnt__leaves
+    ora #CHAR_DIGIT_0
+    sta SCREEN_A+21
+    sta SCREEN_B+21
+    lda bonus.cnt__boomerang_hits
+    ora #CHAR_DIGIT_0
+    sta SCREEN_A+26
+    sta SCREEN_B+26
+    ldy #YELLOW
+    cmp #CHAR_DIGIT_0
+    bne !skip+
+    ldy #DARK_GRAY
+!skip:
+    sty COLOR_MEMORY+25
+    sty COLOR_MEMORY+26
+    ldy #DARK_GRAY
+    lda bonus.state__joey
+    beq !skip+
+    ldy #ORANGE
+!skip:
+    sty COLOR_MEMORY+30
+    rts
+
+// Shows how many stars there are so far.
+draw_stars:
     ldx #CHAR_DIGIT_0
-    lda game_flow.cnt__saved
+    lda game_flow.cnt__stars
 !loop:
     cmp #10
     bcc !skip+
@@ -122,10 +175,10 @@ draw_saved:
     bne !loop-
 !skip:
     ora #CHAR_DIGIT_0
-    sta SCREEN_A+38
-    sta SCREEN_B+38
-    stx SCREEN_A+37
-    stx SCREEN_B+37
+    sta SCREEN_A+37
+    sta SCREEN_B+37
+    stx SCREEN_A+36
+    stx SCREEN_B+36
     rts
 
 // Shows the time left: eight steps to a character, green, then yellow, then red.

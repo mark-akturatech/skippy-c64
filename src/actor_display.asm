@@ -278,7 +278,7 @@ finish_drawn_bullet:
     inx
     cpx #ENTITY_COUNT
     bne draw_bullet
-    rts
+    jmp bonus.draw_extras
 
 // Picture for each of the 16 steps of a little hop, seen from the side and from the front.
 data__side_hop_picture_list:
@@ -362,6 +362,7 @@ draw_sign:
     sta data__slot_picture_list+SLOT_SIGN
     lda #WHITE
     sta data__slot_color_list+SLOT_SIGN
+    ldx #SLOT_SIGN
     jmp place_sign
 draw_arrow:
     jsr game_flow.aim_at_ranger
@@ -396,10 +397,18 @@ draw_arrow:
     tay
     lda data__arrow_picture_list,y
     sta data__slot_picture_list+SLOT_SIGN
+    ldx #SLOT_SIGN
+    // fall through
+
+//----------------------------------------------------------------------------------------------------------------------
+// Stands a sign over the target, or at the edge of the screen in its direction.
+// Requires:
+// - X: slot
+// - data__target_x_lo to data__target_y_hi
+//----------------------------------------------------------------------------------------------------------------------
 place_sign:
     lda #0
-    sta flag__is_slot_multicolor_list+SLOT_SIGN
-    // over the target, or on the edge of the screen in its direction
+    sta flag__is_slot_multicolor_list,x
     lda data__target_x_lo
     sec
     sbc data__camera_x_lo
@@ -436,9 +445,9 @@ set_sign_left:
 !skip:
     lda #0
 set_sign_x:
-    sta data__slot_x_hi_list+SLOT_SIGN
+    sta data__slot_x_hi_list,x
     lda temp__1
-    sta data__slot_x_lo_list+SLOT_SIGN
+    sta data__slot_x_lo_list,x
     lda data__target_y_lo
     sec
     sbc data__camera_y_lo
@@ -474,7 +483,7 @@ set_sign_y:
     lda data__bob_list,y
     clc
     adc temp__1
-    sta data__slot_y_list+SLOT_SIGN
+    sta data__slot_y_list,x
     rts
 
 // Pixels the sign moves up and down.
@@ -548,8 +557,8 @@ draw_enemy:
 draw_eyes:
     lda data__entity_kind_list,x
     cmp #KIND_TUCKER
-    bne !skip+
-    lda #SLOT_HIDDEN                    // berries have no eyes
+    bcc !skip+
+    lda #SLOT_HIDDEN                    // food has no eyes
     sta data__slot_y_list,y
     jmp finish_drawn_enemy
 !skip:
@@ -561,30 +570,57 @@ draw_eyes:
     sta flag__is_slot_multicolor_list,y
     jmp finish_drawn_enemy
 draw_puff:
+    lda #WHITE
+    sta data__slot_color_list,y
+    lda #0
+    sta flag__is_slot_multicolor_list,y
     lda cnt__entity_time_list,x
     lsr
     lsr
+    sta temp__1
+    lda state__entity_list,x
+    cmp #AWARD_SPLASH
+    beq draw_splash
+    cmp #AWARD_NONE
+    beq !dust+
+    lda temp__1
+    cmp #3
+    bcs draw_points
+!dust:
+    lda temp__1
     cmp #3
     bcc !skip+
     lda #2
 !skip:
     clc
     adc #SPRITE_PUFF_0
-    sta data__slot_picture_list,y
-    lda state__entity_list,x
-    beq !skip+
-    lda cnt__entity_time_list,x
-    lsr
-    lsr
+    bne set_puff_picture
+draw_splash:
+    lda temp__1
     lsr
     clc
     adc #SPRITE_SPLASH_0
-    sta data__slot_picture_list,y
+    bne set_puff_picture
+draw_points:
+    asl                                 // they rise, from above Skip's head on
+    adc #18
+    sta temp__1
+    lda data__slot_y_list,y
+    cmp #SLOT_HIDDEN
+    beq !skip+
+    sec
+    sbc temp__1
+    cmp #67                             // but not into the panel
+    bcs !next+
+    lda #67
+!next:
+    sta data__slot_y_list,y
 !skip:
-    lda #WHITE
-    sta data__slot_color_list,y
-    lda #0
-    sta flag__is_slot_multicolor_list,y
+    lda state__entity_list,x
+    clc
+    adc #SPRITE_POINTS_100
+set_puff_picture:
+    sta data__slot_picture_list,y
 finish_drawn_enemy:
     inx
     cpx #ENTITY_BULLET
@@ -707,13 +743,13 @@ hide_in_dark:
 
 // For each kind of enemy: first picture, number of pictures less one, and color.
 data__enemy_picture_list:
-    .byte 0, SPRITE_DINGO_0, SPRITE_SNAKE_0, SPRITE_SPIDER_0, SPRITE_POACHER_0, 0, SPRITE_TUCKER
+    .byte 0, SPRITE_DINGO_0, SPRITE_SNAKE_0, SPRITE_SPIDER_0, SPRITE_POACHER_0, 0, SPRITE_EMU_0, SPRITE_TUCKER, SPRITE_TEA
 data__enemy_animation_list:
-    .byte 0, 3, 1, 1, 1, 0, 0
+    .byte 0, 3, 1, 1, 1, 0, 1, 0, 0
 data__enemy_color_list:
-    .byte 0, YELLOW, LIGHT_GREEN, LIGHT_GRAY, RED, 0, RED
+    .byte 0, YELLOW, LIGHT_GREEN, LIGHT_GRAY, RED, 0, LIGHT_GRAY, RED, LIGHT_GRAY
 
 // Distance from the pictures that look left to the mirrored ones.
 data__enemy_mirror_offset_list:
     .byte 0, mirrored(SPRITE_DINGO_0)-SPRITE_DINGO_0, mirrored(SPRITE_SNAKE_0)-SPRITE_SNAKE_0, 0
-    .byte mirrored(SPRITE_POACHER_0)-SPRITE_POACHER_0, 0, 0
+    .byte mirrored(SPRITE_POACHER_0)-SPRITE_POACHER_0, 0, SPRITE_EMU_RIGHT_0-SPRITE_EMU_0, 0, 0

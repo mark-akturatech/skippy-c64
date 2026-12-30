@@ -72,18 +72,27 @@
 .const SLOT_ENEMY = 4
 .const SLOT_BULLET = SLOT_ENEMY + ENEMY_COUNT
 .const SLOT_TAIL = SLOT_BULLET + BULLET_COUNT   // the second half of a chopper
-.const SLOT_COUNT = SLOT_TAIL + 1
+.const SLOT_BOOMERANG = SLOT_TAIL + 1
+.const SLOT_JOEY = SLOT_BOOMERANG + 1           // the joey, or its sign
+.const SLOT_COUNT = SLOT_JOEY + 1
 .const SLOT_HIDDEN = 255                // vertical position of a slot that is not shown
 .const REUSED_SPRITES = 6               // sprites 2 to 7 take turns
 
-// kinds of enemy; bush tucker and a puff of dust take the place of one; 0 is a free place
+// kinds of enemy, then what takes the place of one: things to pick up and a puff of dust; 0 is a free place
 .const KIND_DINGO = 1
 .const KIND_SNAKE = 2
 .const KIND_SPIDER = 3
 .const KIND_POACHER = 4
 .const KIND_CHOPPER = 5
-.const KIND_TUCKER = 6
-.const KIND_PUFF = 7
+.const KIND_EMU = 6
+.const KIND_TUCKER = 7                  // berries: a heart
+.const KIND_TEA = 8                     // billy tea: time
+.const KIND_PUFF = 9
+// state of a puff: what the enemy was worth, 100 to 1600 and an extra life, or
+.const AWARD_LIFE = 5
+.const AWARD_COUNT = 6
+.const AWARD_NONE = 6                   // nothing
+.const AWARD_SPLASH = 7                 // it is water
 .const CHOPPER_IS_RESCUE = $80          // state of the chopper that takes the patient away
 
 .const BODY_HALF_WIDTH = 5              // of an entity that meets a tile, in pixels; 6 would stick in gaps
@@ -112,13 +121,34 @@
 .const PATIENT_WAITS = 0
 .const PATIENT_IS_FOUND = 1
 .const PATIENT_IS_ABOARD = 2
+.const JOEY_IS_LOST = 0
+.const JOEY_IS_RIDING = 1
+.const JOEY_IS_HOME = 2
+.const JOEY_SHY_FRAMES = 50
+.const STAR_SAVED = %001
+.const STAR_JOEY = %010
+.const STAR_TIME = %100
+.const STAR_STEPS = 40                  // steps of the time bar to be left for the third star
 .const MISSION_COUNT = 8
 .const MISSION_MINE = 6                 // the one whose patient is under the ground
 .const HEARTS_MAX = 3
 .const TIME_BAR_STEPS = 80
 .const HURRY_STEPS = 16                 // steps left when the message says to hurry
 .const HURT_FRAMES = 100
-.const REST_FRAMES = 18
+.const REST_FRAMES = 10
+.const CHAIN_MAX = 7
+.const HIT_STOP_FRAMES = 3              // everything stands still when Skip lands on a head
+.const LEAF_REACH = 9                   // he eats leaves below this height
+.const LEAVES_FOR_BOOMERANG = 10
+.const BOOMERANG_HITS = 4
+.const BOOMERANG_HITS_MAX = 8
+.const BOOMERANG_STEPS = 24             // frames to a turn
+.const BOOMERANG_REACH = 11
+.const TEA_STEPS = 14
+.const STAMPEDE_EMUS = 6                // as many as a chain needs for an extra life
+.const STAMPEDE_WAIT = 200              // frames after the patient has been found
+.const STAMPEDE_WARNING = 50
+.const STAMPEDE_SPACING = 18            // a little less than a bounce lasts
 .const RANGER_WINDED_FRAMES = 60
 .const RANGER_BLOCKED_FRAMES = 8        // after these he is helped off what stops him
 .const RANGER_SAFE_FRAMES = 255
@@ -146,6 +176,7 @@
 .const SPEED_POACHER_AIM = $A0
 .const SPEED_CHOPPER = $190
 .const SPEED_BULLET = $300
+.const SPEED_EMU = $280
 
 // messages of the panel; the first three belong to the three phases
 .const MESSAGE_HELP = 0
@@ -158,6 +189,12 @@
 .const MESSAGE_TUCKER = 7
 .const MESSAGE_GAME_OVER = 8
 .const MESSAGE_LEFT_BEHIND = 9
+.const MESSAGE_BOOMERANG = 10
+.const MESSAGE_JOEY = 11
+.const MESSAGE_JOEY_FELL = 12
+.const MESSAGE_STAMPEDE = 13
+.const MESSAGE_TEA = 14
+.const MESSAGE_EXTRA_LIFE = 15
 .const MESSAGE_LETTERS = 26
 
 // sayings; from SAYING_STORY on three to a mission, two from the patient and one from the ranger
@@ -172,17 +209,22 @@
 
 // sound effects; a higher number is not cut off by a lower one
 .const SOUND_STARTS = 2                // state of a sound that will be heard from the next frame on
-.const SOUND_HOP = 0
-.const SOUND_TCH = 1
-.const SOUND_SHOT = 2
-.const SOUND_SPLASH = 3
-.const SOUND_HOWL = 4
-.const SOUND_BOP = 5
-.const SOUND_RANGER_HURT = 6
-.const SOUND_CALL = 7
-.const SOUND_WIN = 8
-.const SOUND_HURT = 9
-.const SOUND_FOUND = 10
+.const SOUND_LEAF = 0
+.const SOUND_HOP = 1
+.const SOUND_TCH = 2
+.const SOUND_SHOT = 3
+.const SOUND_SPLASH = 4
+.const SOUND_HOWL = 5
+.const SOUND_RUMBLE = 6
+.const SOUND_BOP = 7
+.const SOUND_RANGER_HURT = 8
+.const SOUND_CALL = 9
+.const SOUND_JOEY = 10
+.const SOUND_POWER = 11
+.const SOUND_STAR = 12
+.const SOUND_WIN = 13
+.const SOUND_HURT = 14
+.const SOUND_FOUND = 15
 
 // the panel's own characters
 .const CHAR_SPACE = 32
@@ -190,6 +232,11 @@
 .const CHAR_BAR = 64                    // nine lengths, from empty to full
 .const CHAR_HEART = 73
 .const CHAR_EMPTY_HEART = 74
+.const CHAR_ROO = 75
+.const CHAR_LEAF = 76
+.const CHAR_BOOMERANG = 77
+.const CHAR_JOEY = 78
+.const CHAR_STAR = 79
 
 // the camera and the playfield
 .const CAMERA_LEFT_OF_SKIP = 152
@@ -232,6 +279,20 @@
 .for (var i = mirroredHires.size(); i < mirroredPictures.size(); i++) .eval mirroredHires.add(0)
 .const MIRRORED_COUNT = mirroredPictures.size()
 .const SPRITE_LETTERS = SPRITE_COUNT + MIRRORED_COUNT   // the title's five letters follow the mirrored pictures
+
+// Pictures that lie apart, in two holes of the VIC's memory: numbers from 128 on are below the others
+.const SPRITE_EMU_0 = 118
+.const SPRITE_EMU_RIGHT_0 = 121
+.const SPRITE_JOEY_0 = 124
+.const SPRITE_JOEY_1 = 125
+.const SPRITE_TEA = 126
+.const SPRITE_BOOMERANG_0 = 211
+.const SPRITE_RIDER = 215
+.const SPRITE_RIDER_RIGHT = 216
+.const SPRITE_POINTS_100 = 217          // 200, 400, 800, 1600 and 1UP follow
+.const SPRITE_JOEY_SIGN = 223
+.var extraPictures = List().add(118, 119, 120, 124, 125, 126, 211, 212, 213, 214, 215, 217, 218, 219, 220, 221, 222, 223)
+    .errorif extraPictures.size() != EXTRA_SPRITE_COUNT, "every picture of data__extra_sprite_list needs a number"
 
 // The picture that shows the given one facing right.
 .function mirrored(picture) {

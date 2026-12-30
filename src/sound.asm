@@ -632,6 +632,19 @@ write_filter:
 // - One with a lower number does not cut off one with a higher number.
 //----------------------------------------------------------------------------------------------------------------------
 play_sound:
+    ldy #0
+    // fall through
+
+//----------------------------------------------------------------------------------------------------------------------
+// Starts a sound effect that sounds higher than usual.
+// Requires:
+// - A: SOUND_ number
+// - Y: what is added to the high byte of its frequency
+// Preserves:
+// - X
+//----------------------------------------------------------------------------------------------------------------------
+play_sound_at:
+    sty data__wanted_pitch
     tay
     lda flag__is_sound_playing          // a more important sound is not cut off
     beq !skip+
@@ -639,6 +652,8 @@ play_sound:
     bcc return_from_play_sound
 !skip:
     sty data__curr_sound
+    lda data__wanted_pitch
+    sta data__sound_pitch
     lda ptr__snd__lo_list,y
     sta ptr__snd__curr
     lda ptr__snd__hi_list,y
@@ -679,6 +694,11 @@ run_sound:
     tax
     iny
     lda (ptr__pattern),y
+    clc
+    adc data__sound_pitch
+    bcc !skip+
+    lda #255
+!skip:
     sta FREHI3
     lda #0
     sta FRELO3
@@ -698,6 +718,16 @@ run_sound:
     inc ptr__snd__curr+1
 !return:
     rts
+
+// Added to the frequency of the sound effect, and to that of the one that wants to start.
+data__sound_pitch:
+    .byte 0
+data__wanted_pitch:
+    .byte 0
+
+// Skip eats a leaf.
+snd__leaf:
+    .byte $41,$18, $41,$24, $40,$24, 0
 
 // Skip leaves the ground.
 snd__hop:
@@ -722,6 +752,32 @@ snd__howl:
     .fill 16, [$11,$1E+[i & 1]]
     .fill 14, [$11,$1E-i]
     .byte $10,$0F, 0
+
+// The ground shakes: emus.
+snd__rumble:
+    .fill 26, [$81,$04+[i & 3]*2]
+    .fill 6, [$80,$04]
+    .byte 0
+
+// The joey climbs on Skip's back.
+snd__joey:
+    .byte $11,$38, $11,$48, $11,$58, $10,$58, $11,$48, $11,$60, $11,$78, $11,$78, $10,$78, 0
+
+// The boomerang.
+snd__power:
+    .fill 3, [$41,$1A]
+    .fill 3, [$41,$22]
+    .fill 3, [$41,$2B]
+    .fill 3, [$41,$34]
+    .fill 10, [$41,$45-[i & 1]*3]
+    .byte $40,$45, 0
+
+// A star on the card at the end of a mission.
+snd__star:
+    .fill 3, [$41,$34]
+    .fill 8, [$41,$4E]
+    .fill 6, [$40,$4E]
+    .byte 0
 
 // Skip lands on somebody's head.
 snd__bop:
@@ -765,8 +821,8 @@ snd__found:
     .fill 16, [$41,$45+[i & 2]/2]
     .byte $40,$45, 0
 
-.var soundAddresses = List().add(snd__hop, snd__tch, snd__shot, snd__splash, snd__howl,
-    snd__bop, snd__ranger_hurt, snd__call, snd__win, snd__hurt, snd__found)
+.var soundAddresses = List().add(snd__leaf, snd__hop, snd__tch, snd__shot, snd__splash, snd__howl, snd__rumble,
+    snd__bop, snd__ranger_hurt, snd__call, snd__joey, snd__power, snd__star, snd__win, snd__hurt, snd__found)
 
 // Addresses of the sound effects.
 ptr__snd__lo_list:

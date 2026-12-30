@@ -16,6 +16,7 @@
 #import "src/skip.asm"                  // skip
 #import "src/ranger.asm"                // the ranger
 #import "src/mine.asm"                  // the mine
+#import "src/bonus.asm"                 // leaves, the boomerang and the joey
 #import "src/enemies.asm"               // enemies
 #import "src/actor_display.asm"         // pictures of the entities
 #import "src/way.asm"                   // the way to Skip on foot

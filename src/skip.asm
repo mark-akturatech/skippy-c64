@@ -123,10 +123,12 @@ check_hop:
     cmp #TILE_WATER
     beq fall_in_river
     and #TILE_LOW+TILE_LOG+TILE_TALL
-    beq !return+
-    lda #SHORT_HOP                      // he cannot stand here, so he bounces on
+    beq !skip+
+    lda #SHORT_HOP                      // he cannot stand here, so he bounces on, and the chain of heads goes on
     sta idx__hop
-!return:
+    rts
+!skip:
+    sta cnt__chain                      // back on the ground
     rts
 set_height:
     sta data__skip_height
@@ -195,6 +197,59 @@ fall_in_river:
     rts
 
 //----------------------------------------------------------------------------------------------------------------------
+// Skip has come down on a head: up again, and more points for every head since he was last on the ground.
+// Mutates:
+// - Y: what this one is worth, as a place in data__award_list
+// Notes:
+// - While FIRE is held he goes up as high as in a big hop.
+//----------------------------------------------------------------------------------------------------------------------
+bounce_on:
+    lda #HIT_STOP_FRAMES
+    sta game_flow.cnt__hit_stop
+    ldx #SHORT_HOP
+    lda flag__is_fire_pressed
+    beq !skip+
+    ldx #1
+!skip:
+    stx idx__hop
+    ldx cnt__chain
+    lda data__chain_pitch_list,x
+    tay
+    lda #SOUND_BOP
+    jsr sound.play_sound_at
+    ldy cnt__chain
+    cpy #AWARD_LIFE
+    bne !skip+
+    inc game_flow.cnt__lives
+    jsr panel.draw_lives
+    ldx #MESSAGE_EXTRA_LIFE
+    jsr panel.show_message
+!skip:
+    ldx cnt__chain
+    ldy data__chain_award_list,x
+    cpx #CHAIN_MAX-1
+    bcs !skip+
+    inx
+    stx cnt__chain
+!skip:
+    cpx game_flow.cnt__best_chain
+    bcc !return+
+    stx game_flow.cnt__best_chain
+!return:
+    rts
+
+// What each head of a chain is worth. After the extra life it stays at 1600.
+data__chain_award_list:
+    .byte 0, 1, 2, 3, 4, AWARD_LIFE, 4
+// How much higher each bounce sounds.
+data__chain_pitch_list:
+    .fill CHAIN_MAX, round(48*[pow(2, i/6)-1])
+
+// Heads since Skip was last on the ground.
+cnt__chain:
+    .byte 0
+
+//----------------------------------------------------------------------------------------------------------------------
 // Takes a heart, and a life with the last one.
 // Notes:
 // - He cannot be hurt again for HURT_FRAMES frames, while he blinks.
@@ -207,6 +262,7 @@ hurt_skip:
     sta cnt__hurt
     lda #SOUND_HURT
     jsr sound.play_sound
+    jsr bonus.drop_joey
     dec game_flow.cnt__hearts
     jsr panel.draw_hearts
     lda game_flow.cnt__hearts
@@ -224,7 +280,7 @@ data__hop_height_list:
     .byte $FF
 .label SHORT_HOP = * - data__hop_height_list
     .byte 0
-    .fill 15, round(12*sin([i+1]*PI/16))
+    .fill 21, round(14*sin([i+1]*PI/22))
     .byte $FF
 
 // Which way Skip looks: FACING_LEFT, FACING_RIGHT, FACING_UP or FACING_DOWN.

@@ -7,7 +7,10 @@
 
 // The panel's two rows without its changing parts.
 txt__panel_list:
-    .text " SCORE 0000000        LIVES 3  SAVED 00 "
+    .text " 0000000        "
+    .byte CHAR_ROO, CHAR_DIGIT_0, CHAR_SPACE, CHAR_SPACE, CHAR_LEAF, CHAR_DIGIT_0, CHAR_SPACE, CHAR_SPACE, CHAR_SPACE
+    .byte CHAR_BOOMERANG, CHAR_DIGIT_0, CHAR_SPACE, CHAR_SPACE, CHAR_SPACE, CHAR_JOEY, CHAR_SPACE, CHAR_SPACE
+    .byte CHAR_SPACE, CHAR_SPACE, CHAR_STAR, CHAR_DIGIT_0, CHAR_DIGIT_0, CHAR_SPACE, CHAR_SPACE
     .text "                                        "
 
 // Texts of the messages, padded to the same length.
@@ -29,6 +32,12 @@ txt__panel_list:
     message_text("BUSH TUCKER! YUM!")
     message_text("GAME OVER")
     message_text("GO BACK FOR THE RANGER!")
+    message_text("BOOMERANG! LET THEM COME!")
+    message_text("JOEY ON BOARD! TAKE CARE!")
+    message_text("THE JOEY FELL OFF!")
+    message_text("STAMPEDE! HOP ON THE EMUS!")
+    message_text("BILLY TEA! MORE TIME!")
+    message_text("FAIR DINKUM! EXTRA LIFE!")
 
 // Addresses of the messages.
 ptr__txt__message_lo_list:

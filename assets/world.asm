@@ -20,6 +20,12 @@
 .const MINE_Y = 174
 .const MATT_X = 1800
 .const MATT_Y = 590
+// Where the joey of each mission is, in tiles
+.var joeyX = List().add(73, 45, 59, 101, 49, 53, 60, 84)
+.var joeyY = List().add(23, 24, 45, 8, 34, 55, 27, 32)
+// Numbers of the tile with gum leaves and of the one that is left when they are eaten
+.const LEAF_TILE = 17
+.const EATEN_TILE = 156
 // The mine: where its part of the map goes, in tiles, its size, its way out and who waits at its end
 .const CAVE_X = 40
 .const CAVE_Y = 14

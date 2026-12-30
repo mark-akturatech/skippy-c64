@@ -33,7 +33,7 @@ def play(g, god=True, shots=None, limit=9000, log=print, hop=True, picks=()):
     global cls
     while frames < limit:
         m, ph = g.one("idx__mission"), g.one("state__phase"); gs = g.one("state__game")
-        if m != m0 or g.one("cnt__saved") > 0 and m != m0: break
+        if m != m0 or g.one("cnt__stars") > 0 and m != m0: break
         if gs == 2: log("  game over"); break
         if ph != ph0:
             t[ph0] = frames; log(f"  phase {ph0} done at frame {frames}, time left {g.one('cnt__time_left')}, hearts {g.one('cnt__hearts')}"); ph0 = ph

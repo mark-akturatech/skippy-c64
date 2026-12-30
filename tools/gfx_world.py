@@ -163,8 +163,12 @@ def flower(px):
     for x, y in [(2,3),(5,9),(1,12)]:
         for dx, dy in [(0,0),(1,0),(0,1),(1,1)]: px(x+dx, y+dy, M2)
         px(x, y+2, M1)
+def leaf(px):                                         # a sprig of gum leaves for Skip to eat
+    for y, row in enumerate("........ ....KKK. ...KLLK. ..KLLGK. ..KLGK.. .KLGGK.. .KLGK... ..KGKKKK .KKKLLLK KLKLLGK. KGKLGK.. KGKKK... .KK..... ..K.....".split()):
+        for x, c in enumerate(row):
+            if c != ".": px(x, y+1, {"K": M1, "L": M2, "G": LEAF}[c])
 S = {k: stamp(*v) for k, v in dict(gum=(3,3,gum), bush=(1,1,bush), hedge=(1,1,hedge), foot_=(1,1,hedge_foot), rock=(1,1,rock), log=(2,1,log), bridge=(1,3,bridge),
-     foot=(2,1,foot), well=(3,2,well), hut=(6,4,hut), chopper=(4,2,chopper), mine=(4,3,mine), flower=(1,1,flower)).items()}
+     foot=(2,1,foot), well=(3,2,well), hut=(6,4,hut), chopper=(4,2,chopper), mine=(4,3,mine), flower=(1,1,flower), leaf=(1,1,leaf)).items()}
 def place(name, x, y, c=None):
     a = S[name]; h, v = a.shape; r = P[y*16:y*16+h, x*8:x*8+v]; r[a >= 0] = a[a >= 0]
     th, tw = h//16, v//8
@@ -231,6 +235,33 @@ d = reach(walk)
 for n, p in goal.items():
     print(f"  {n:7} {p} ranger walk: {d.get(p, 'BLOCKED')} tiles")
     if p not in d: sys.exit("the ranger cannot reach "+n)
+# ---- gum leaves, a trail along every way the ranger can take, and some to go looking for
+leaves = []
+def put_leaf(x, y):
+    if clear(x, y, 1, 1, FREE) and (G[y:y+2, x:x+2] == 0).all() and not any(abs(x-a) < 2 and abs(y-b) < 2 for a, b in keep+leaves): place("leaf", x, y); leaves.append((x, y))
+for p in goal.values():
+    while p in d and d[p]:
+        if d[p] % 2 == 0: put_leaf(*p)
+        p = min(((p[0]+a, p[1]+b) for a, b in ((1,0),(-1,0),(0,1),(0,-1))), key=lambda q: d.get(q, 999))
+k = len(leaves)
+for _ in range(4000):
+    if len(leaves) < k+50: put_leaf(rnd.randrange(10, TW-12), rnd.randrange(6, TH-7))
+print(f"  {k} leaves on the way, {len(leaves)-k} more")
+# ---- where the joey of each mission sits: a detour from the ways of that mission, with dry land around
+def trail(p):
+    out = [p]
+    while d.get(p): p = min(((p[0]+a, p[1]+b) for a, b in ((1,0),(-1,0),(0,1),(0,-1))), key=lambda q: d.get(q, 999)); out.append(p)
+    return out
+joeys, before = [], []
+for p in goal.values():
+    route = set(trail(p) + before); before = trail(p); off = {q: 0 for q in route}; q_ = deque(route)
+    while q_:
+        x, y = q_.popleft()
+        for q in ((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
+            if q not in off and 0 <= q[0] < TW and 0 <= q[1] < TH and walk(*q): off[q] = off[x,y]+1; q_.append(q)
+    spots = [q for q, n in off.items() if 9 <= n <= 18 and cls[q[1],q[0]] == GRASS and not (cls[q[1]-2:q[1]+3, q[0]-2:q[0]+3] == WET).any() and all(math.hypot(q[0]-a, q[1]-b) > 9 for a, b in joeys) and sum(walk(q[0]+a, q[1]+b) for a in (-1,0,1) for b in (-1,0,1)) > 6]
+    joeys.append(rnd.choice(sorted(spots)))
+print("  joeys", joeys)
 # ---- the mine: a maze under the ground, drawn below the world and kept apart from it. Its edge is so wide that the
 #      light never reaches past it.
 CAVE_AT, CELLS, EDGE = (40, 14), (9, 6), 4
@@ -281,6 +312,7 @@ cells = code.reshape(H_//8, 8, W_//4, 4).transpose(0,2,1,3).reshape(-1, 32)
 colp = np.where(code == 3, P, 0).reshape(H_//8, 8, W_//4, 4).transpose(0,2,1,3).reshape(-1, 32).max(1)
 uni, inv, cnt = np.unique(np.hstack([cells, colp[:,None]]), axis=0, return_inverse=True, return_counts=True); inv = inv.ravel()
 cnt[np.unique(inv[TH*2*TW*2:])] += 5000                               # the mine keeps its own
+for x, y in leaves[:1]: cnt[np.unique(inv.reshape(-1, W_//4)[y*2:y*2+2, x*2:x*2+2])] += 5000
 print(f"  {len(uni)} different characters before merging")
 LIMIT = 254-FONT                                                    # the last two are the edge of the light at night
 alive = list(range(len(uni))); to = np.arange(len(uni)); cn = cnt.astype(float)
@@ -304,6 +336,8 @@ for k, i in ids.items():
 charset[254] = [0x51, 0x55, 0x15, 0x55]*2; charset[255] = [0x11, 0x44]*4; color[[39, 254, 255]] = 8+LEAF
 quad = np.stack([ch[0::2,0::2], ch[0::2,1::2], ch[1::2,0::2], ch[1::2,1::2], land], 2).reshape(-1, 5)
 tiles, mp = np.unique(quad, axis=0, return_inverse=True); mp = mp.ravel()
+LEAF_TILE = mp[leaves[0][1]*TW+leaves[0][0]]; assert (mp == LEAF_TILE).sum() == len(leaves)
+plain = np.bincount(mp[:TH*TW][(cls == FREE).ravel()]).argmax(); tiles = np.vstack([tiles, tiles[plain]])      # what is left when it is eaten
 print(f"  {len(tiles)} tiles"); assert len(tiles) <= 256
 wat = np.where((cls == WET) & np.array([[(G[y:y+2, x:x+2] == 2).all() and (y == 0 or (G[y-1, x:x+2] == 2).all()) for x in range(TW)] for y in range(TH)]) & ~np.isin(cls, (FREE,)))
 wch = sorted({int(v) for t in {mp[y*TW+x] for y, x in zip(*wat)} for v in tiles[t][:4]})
@@ -314,6 +348,8 @@ with open(f"{ASSETS}/world.asm", "w") as f:
     f.write("#importonce\n// Places in the world, in pixels, and the characters with moving water\n// Written by tools/gfx_world.py\n")
     f.write(f".const DOOR_X = {DOOR[0]*16+8}\n.const DOOR_Y = {DOOR[1]*16+14}\n.var waterChars = List().add({','.join(map(str, wch[:8]))})\n")
     for n_, (x, y) in goal.items(): f.write(f".const {n_.upper()}_X = {x*16+8}\n.const {n_.upper()}_Y = {y*16+(4 if n_.startswith('well') else 14)}\n")
+    f.write(f"// Where the joey of each mission is, in tiles\n.var joeyX = List().add({', '.join(str(x) for x, y in joeys)})\n.var joeyY = List().add({', '.join(str(y) for x, y in joeys)})\n")
+    f.write(f"// Numbers of the tile with gum leaves and of the one that is left when they are eaten\n.const LEAF_TILE = {LEAF_TILE}\n.const EATEN_TILE = {len(tiles)-1}\n")
     f.write(f"// The mine: where its part of the map goes, in tiles, its size, its way out and who waits at its end\n.const CAVE_X = {CAVE_AT[0]}\n.const CAVE_Y = {CAVE_AT[1]}\n.const CAVE_COLUMNS = {CAVE_W}\n.const CAVE_ROWS = {CAVE_H}\n")
     for n_, (x, y) in (("CAVE_DOOR", CAVE_DOOR), ("CAVE_END", CAVE_END)): f.write(f".const {n_}_X = {(CAVE_AT[0]+x)*16+8}\n.const {n_}_Y = {(CAVE_AT[1]+y)*16+14}\n")
 np.save(f"{BUILD}/cls.npy", cls)

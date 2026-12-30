@@ -298,52 +298,76 @@ start_hidden_screen:
     jmp patch_screen_b
 
 //----------------------------------------------------------------------------------------------------------------------
-// Writes the map rows and tile tables into the column code.
-// Requires:
-// - p: 1 when the first row is the lower half of a tile
-// - even, odd: column code for left and right halves of tiles
-//----------------------------------------------------------------------------------------------------------------------
-.macro patch_rows(p, even, odd) {
-    ldy #>data__tile_top_left_char_list
-    .for (var r = 0; r < PLAYFIELD_ROWS; r++) {
-        // A row on the lower half of its tile uses the tables two pages on
-        .if (r > 0 && mod(r + p, 2) == 0) inx
-        stx even + r*9 + 2
-        stx odd + r*9 + 2
-    }
-    lda data__hidden_char_x
-    .for (var r = 0; r < PLAYFIELD_ROWS; r++) {
-        sta even + r*9 + 1
-        sta odd + r*9 + 1
-    }
-    .for (var h = 0; h < 2; h++) {
-        ldy #>[data__tile_top_left_char_list + h*$200]
-        .for (var r = 0; r < PLAYFIELD_ROWS; r++) .if (mod(r + p, 2) == h) sty even + r*9 + 5
-        ldy #>[data__tile_top_right_char_list + h*$200]
-        .for (var r = 0; r < PLAYFIELD_ROWS; r++) .if (mod(r + p, 2) == h) sty odd + r*9 + 5
-    }
-    rts
-}
-
-//----------------------------------------------------------------------------------------------------------------------
-// Chooses between the two halves of a tile for the first row.
+// Writes the map rows and the first column into the column code of one screen, and the tile tables when they have to
+// change.
 // Requires:
 // - even, odd: column code for left and right halves of tiles
+// Notes:
+// - Rows are upper and lower halves of tiles in turn. The tables only change when the first row was the other half
+//   the last time this screen was drawn.
 //----------------------------------------------------------------------------------------------------------------------
 .macro patch_columns(even, odd) {
     lda data__hidden_char_y
     lsr
+    lda #0
+    rol
+    sta temp__2                         // 1: the first row is a lower half
+    lda data__hidden_char_y
+    lsr
     clc
     adc #>MAP
-    tax                                 // map page of the first row
+    sta temp__1                         // map page of the first row
+    ldx #PLAYFIELD_ROWS
+    ldy #0
+!loop:
+    lda data__hidden_char_x
+    sta even + 1,y
+    sta odd + 1,y
+    lda temp__1
+    sta even + 2,y
+    sta odd + 2,y
+    lda temp__2                         // after a lower half comes the next tile
+    eor #1
+    sta temp__2
+    bne !skip+
+    inc temp__1
+!skip:
+    tya
+    clc
+    adc #9
+    tay
+    dex
+    bne !loop-
     lda data__hidden_char_y
     and #1
-    beq !upper_half+
-    jmp !lower_half+
-!upper_half:
-    patch_rows(0, even, odd)
-!lower_half:
-    patch_rows(1, even, odd)
+    cmp data__patched_half
+    beq !return+
+    sta data__patched_half
+    asl
+    sta temp__2                         // 0 for the tables of the upper halves, 2 for those of the lower ones
+    ldx #PLAYFIELD_ROWS
+    ldy #0
+!loop:
+    lda temp__2
+    clc
+    adc #>data__tile_top_left_char_list
+    sta even + 5,y
+    adc #1
+    sta odd + 5,y
+    lda temp__2
+    eor #2
+    sta temp__2
+    tya
+    clc
+    adc #9
+    tay
+    dex
+    bne !loop-
+!return:
+    rts
+// The half of a tile the first row was, the last time.
+data__patched_half:
+    .byte 255
 }
 
 //----------------------------------------------------------------------------------------------------------------------

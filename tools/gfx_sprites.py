@@ -175,7 +175,98 @@ for half in (0, 1):
 t = quant([(OWN, ell(8,14,3.4,3.4)),(OWN, ell(15.5,15,3.4,3.4)),(OWN, ell(12,9.5,3.4,3.4)),(TAN, ell(11,8.6,1.3,1.3)),(0, limb([(12,7),(14,3)],[1.8,1.8]))], 2)
 add("tucker", pack(t, 2), np.repeat(t, 2, 1))
 
-write_sprites(names, frames)
+# ---------------------------------------------------------------- things that lie apart from the others: see const.asm
+MAIN = len(names)
+def emu(k):
+    a, b = [((7,18.8),(16.4,17.4)), ((11,17),(12.6,18.8)), ((15,18.8),(7.6,16.4))][k]; j = [0,1,0][k]
+    return [(0, limb([(14.4,12+j),(13.6,15),b],[2,1.6,1.6])),
+            (OWN, limb([(20,12.4+j),(16,10.4+j),(12.4,11+j)],[4.4,7.6,5.4])),
+            (0, limb([(20,13+j),(22,15+j)],[3,1.6])),
+            (OWN, limb([(11,10.6+j),(8.6,7+j),(8,2.4+j)],[3.4,2,2.2])),
+            (TAN, limb([(8.4,6.6+j),(8,4+j)],[2,2])),
+            (0, limb([(6.4,2.6+j),(3.4,3.4+j)],[1.9,1.4])), (OWN, limb([(7.4,2+j),(8.6,2+j)],[2.4,2.4])),
+            (TAN, limb([(13.4,13+j),(12.4,15.4),a],[2.2,1.8,1.8]))]
+for k in range(3): fig(f"emu{k}", 15, emu(k), [(4,2+[0,1,0][k],0)])
+JOEY = ["""
+...#........
+..#O#.#.....
+..#O##O#....
+...#OOO#....
+..#OO#O#....
+.#OOOOO#....
+.##OOOO##...
+...#TTOOO#..
+...#TTTOO#..
+...##TTOO##.
+....#TOOO###
+...##OOO####
+..#OO##OO#..
+..########..""", """
+...#........
+..#O#.#.....
+..#O##O#....
+...#OOO#....
+..#OO#O#....
+.#OOOOO#..#.
+.##OOOO####.
+..#TTTOOO##.
+..#TTOOOO#..
+..##TOOO#...
+...#O##OO#..
+...#O#.#O#..
+...##...##..
+............"""]
+RIDE = """
+...#.#......
+..#O#O#.....
+..#OOO#.....
+.#O#OOO#....
+#OOOOOO#....
+.###OO##....
+...####....."""
+TEA = """
+....1...1...
+...1...1....
+....1...1...
+..########..
+.#........#.
+.#.######.#.
+.###YYYY###.
+..#1YYYYT#..
+..#1YYYYT#..
+..#1YYYYT#..
+..#1YYYYT#..
+..#YYYYYT#..
+...######..."""
+def small(name, art_, own, top, one=None):
+    b = np.full((21, 12), -1)
+    for y, row in enumerate(art_.split()): b[top+y] = [{".": -1, "#": 0, "T": TAN, "O": own, "Y": own, "1": own}[c] for c in row]
+    add(name, pack(b, own), np.repeat(b, 2, 1))
+small("joey0", JOEY[0], 8, 7); small("joey1", JOEY[1], 8, 4); small("tea", TEA, 15, 7)
+for n in range(4):
+    big = Image.new("L", (24*8, 21*8)); d = ImageDraw.Draw(big); t = n*math.pi/2
+    for sg in (-1, 1):
+        for q in np.linspace(0, 1, 30):
+            x, y = sg*q*8.6, -4+q*q*3+q*5.4; r = 2.5-q*1.1; X, Y = 12+x*math.cos(t)-y*math.sin(t), 10.5+x*math.sin(t)+y*math.cos(t)
+            d.ellipse([(X-r)*8, (Y-r)*8, (X+r)*8, (Y+r)*8], 255)
+    m = np.asarray(big, float).reshape(21,8,24,8).mean((1,3)) > 120; add(f"boomerang{n}", pack_hi(m), np.where(m, 7, -1))
+small("rider", RIDE, 8, 0)
+DIGITS = {"0":"01110 11011 11011 11011 11011 11011 01110","1":"00110 01110 00110 00110 00110 00110 01111","2":"01110 11011 00011 00110 01100 11000 11111",
+          "4":"00110 01110 10110 11110 11111 00110 00110","6":"01110 11000 11110 11011 11011 11011 01110","8":"01110 11011 11011 01110 11011 11011 01110",
+          "U":"11011 11011 11011 11011 11011 11011 01110","P":"11110 11011 11011 11110 11000 11000 11000"}
+for t in ("100","200","400","800","1600","1UP"):
+    m = np.zeros((21,24), bool); x = (24-len(t)*6+1)//2
+    for ch in t:
+        for y, r in enumerate(DIGITS[ch].split()):
+            for i, c in enumerate(r): m[6+y, x+i] = c == "1"
+        x += 6
+    add(f"points{t}", pack_hi(m), np.where(m, 1, -1))
+m = ((xx-11.5)/9)**2+((yy-9)/8.4)**2 < 1
+for y, r in enumerate(["##......##","###....###",".########.","..######..","..#.##.#..","..######..","...####...","....##...."]):
+    for i, c in enumerate(r): m[5+y, 7+i] &= c != "#"
+add("joeySign", pack_hi(m), np.where(m, 1, -1))
+
+write_sprites(names, frames, MAIN)
 print(len(names), "sprites")
 pics = [(n, p) for n, p in sheet if p is not None]
 img = np.full((26*((len(pics)+9)//10), 280), 9)

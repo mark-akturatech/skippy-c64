@@ -64,5 +64,6 @@ data__title_charset:
 // The map of the mine: CAVE_ROWS rows of CAVE_COLUMNS tiles.
 data__mine_map:
     .import binary "../assets/map-mine.bin"
-    .errorif * > CHARSET_BUSH, "the program file runs into the bush characters"
+    .errorif * > CHARSET_TEXT, "the program file runs into the chips"
     .errorif OTHER_MAP < SPRITE_PICTURES + (SPRITE_LETTERS + 5)*64, "the map of the mine lies on the sprites"
+    .errorif OTHER_MAP + CAVE_COLUMNS*CAVE_ROWS > SPRITE_PICTURES + SPRITE_EMU_0*64, "the emus lie on the map of the mine"

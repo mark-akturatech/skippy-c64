@@ -25,6 +25,30 @@ prepare_memory:
     bne !loop-
     lda #MEMORY_ALL_RAM                 // all RAM
     sta R6510
+    lda #<data__extra_sprite_list       // first of all what the bush characters will be written over
+    sta ptr__work_2
+    lda #>data__extra_sprite_list
+    sta ptr__work_2+1
+    ldx #0
+copy_extra_picture:
+    lda data__extra_picture_list,x
+    jsr get_picture_address
+    ldy #63
+!loop:
+    lda (ptr__work_2),y
+    sta (ptr__work_1),y
+    dey
+    bpl !loop-
+    lda ptr__work_2
+    clc
+    adc #64
+    sta ptr__work_2
+    bcc !skip+
+    inc ptr__work_2+1
+!skip:
+    inx
+    cpx #EXTRA_SPRITE_COUNT
+    bne copy_extra_picture
     copy_pages(data__mine_map, OTHER_MAP, ceil(CAVE_COLUMNS*CAVE_ROWS/256))
     copy_pages(data__bush_charset, CHARSET_BUSH, 8)
     copy_pages(data__title_charset, CHARSET_TITLE, 8)
@@ -85,9 +109,8 @@ mirror_picture:
     sta ptr__work_2
     lda ptr__work_1+1
     sta ptr__work_2+1
-    lda temp__kept_1
-    clc
-    adc #SPRITE_COUNT
+    ldx temp__kept_1
+    lda data__right_picture_list,x
     jsr get_picture_address
     ldx temp__kept_1
     lda flag__is_mirrored_hires_list,x
@@ -116,7 +139,7 @@ mirror_row:
     bne mirror_row
     ldx temp__kept_1
     inx
-    cpx #MIRRORED_COUNT
+    cpx #MIRRORED_COUNT+4
     bne mirror_picture
     ldx #0                              // logo letters
 !loop:
@@ -211,6 +234,8 @@ ignore_nmi:
 // - ptr__work_1: its address
 //----------------------------------------------------------------------------------------------------------------------
 get_picture_address:
+    clc
+    adc #[SPRITE_PICTURES-VIC_BANK]/64  // numbers from 128 on wrap round to the start of the bank
     sta ptr__work_1+1
     lda #0
     lsr ptr__work_1+1
@@ -220,7 +245,7 @@ get_picture_address:
     sta ptr__work_1
     lda ptr__work_1+1
     clc
-    adc #>SPRITE_PICTURES
+    adc #>VIC_BANK
     sta ptr__work_1+1
     rts
 
@@ -265,5 +290,15 @@ mirror_bit_pairs:
 // The pictures to be mirrored at start-up, and for each of them whether it is hi-res.
 data__mirrored_picture_list:
     .fill MIRRORED_COUNT, mirroredPictures.get(i)
+    .byte SPRITE_EMU_0, SPRITE_EMU_0+1, SPRITE_EMU_0+2, SPRITE_RIDER
 flag__is_mirrored_hires_list:
     .fill MIRRORED_COUNT, mirroredHires.get(i)
+    .byte 0, 0, 0, 0
+// Where the mirrored ones go.
+data__right_picture_list:
+    .fill MIRRORED_COUNT, SPRITE_COUNT + i
+    .byte SPRITE_EMU_RIGHT_0, SPRITE_EMU_RIGHT_0+1, SPRITE_EMU_RIGHT_0+2, SPRITE_RIDER_RIGHT
+
+// Numbers of the pictures that lie apart, in the order they are loaded.
+data__extra_picture_list:
+    .fill EXTRA_SPRITE_COUNT, extraPictures.get(i)
