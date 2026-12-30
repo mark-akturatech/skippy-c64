@@ -265,6 +265,8 @@ m = ((xx-11.5)/9)**2+((yy-9)/8.4)**2 < 1
 for y, r in enumerate(["##......##","###....###",".########.","..######..","..#.##.#..","..######..","...####...","....##...."]):
     for i, c in enumerate(r): m[5+y, 7+i] &= c != "#"
 add("joeySign", pack_hi(m), np.where(m, 1, -1))
+big = Image.new("L", (24*8, 21*8)); ImageDraw.Draw(big).polygon([((11.5+r*math.sin(n*math.pi/5))*8, (11.4-r*math.cos(n*math.pi/5))*8) for n in range(10) for r in [(11.4, 5)[n % 2]]], 255)
+m = np.asarray(big, float).reshape(21,8,24,8).mean((1,3)) > 120; add("star", pack_hi(m), np.where(m, 7, -1))
 
 write_sprites(names, frames, MAIN)
 print(len(names), "sprites")

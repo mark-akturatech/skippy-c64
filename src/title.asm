@@ -21,20 +21,7 @@ show_title_screen:
     sta cnt__title_frame+1
     sta idx__title_line
     sta idx__title_letter
-    ldx #0
-!loop:
-    lda #CHAR_SPACE
-    sta SCREEN_A,x
-    sta SCREEN_A+$100,x
-    sta SCREEN_A+$200,x
-    sta SCREEN_A+$2E8,x
-    lda #WHITE
-    sta COLOR_MEMORY,x
-    sta COLOR_MEMORY+$100,x
-    sta COLOR_MEMORY+$200,x
-    sta COLOR_MEMORY+$2E8,x
-    inx
-    bne !loop-
+    jsr card.clear_page
     lda #<data__title_picture
     sta ptr__txt__curr
     lda #>data__title_picture
@@ -57,11 +44,11 @@ show_title_screen:
     ldx #39
 !loop:
     lda strings.txt__title_keys,x
-    sta SCREEN_A+22*40,x
+    sta SCREEN_A+23*40,x
     lda strings.txt__title_best,x
     sta SCREEN_A+24*40,x
     lda #YELLOW
-    sta COLOR_MEMORY+22*40,x
+    sta COLOR_MEMORY+23*40,x
     lda #GRAY
     sta COLOR_MEMORY+24*40,x
     dex
@@ -75,16 +62,34 @@ show_title_screen:
     lsr
     lsr
     ora #CHAR_DIGIT_0
-    sta SCREEN_A+24*40+21,y
+    sta SCREEN_A+24*40+14,y
     iny
     lda game_flow.data__best_score_list,x
     and #15
     ora #CHAR_DIGIT_0
-    sta SCREEN_A+24*40+21,y
+    sta SCREEN_A+24*40+14,y
     iny
     inx
     cpx #3
     bne !loop-
+    lda #CHAR_DIGIT_0
+    ldx game_flow.cnt__stars
+!loop:
+    cpx #10
+    bcc !skip+
+    adc #0                              // and carry, which is set
+    pha
+    txa
+    sbc #9                              // the ADC has cleared carry
+    tax
+    pla
+    jmp !loop-
+!skip:
+    sta SCREEN_A+24*40+31
+    txa
+    ora #CHAR_DIGIT_0
+    sta SCREEN_A+24*40+32
+    jsr draw_mission_choice
     ldx #4                              // letters: sprites 0-4, double size
 !loop:
     txa
@@ -196,6 +201,7 @@ draw_next_bar:
     lda #VIDEO_SCREEN_A_TITLE
     sta VMCSB
     jsr skip.read_joystick
+    jsr choose_mission
     lda flag__is_fire_pressed
     beq repeat_title_loop
     cmp flag__was_fire_pressed
@@ -260,6 +266,79 @@ put_unpacked_byte:
     inc ptr__work_1+1
 !return:
     rts
+
+//----------------------------------------------------------------------------------------------------------------------
+// Lets the stick choose the mission to start with, among those that have been reached since power-on.
+//----------------------------------------------------------------------------------------------------------------------
+choose_mission:
+    lda data__joystick_x
+    cmp data__last_stick
+    beq return_from_choose_mission
+    sta data__last_stick
+    clc
+    adc game_flow.idx__first_mission
+    bmi return_from_choose_mission
+    cmp game_flow.idx__last_mission
+    beq !skip+
+    bcs return_from_choose_mission
+!skip:
+    sta game_flow.idx__first_mission
+    // fall through
+
+// Writes number, stars and name of the chosen mission.
+draw_mission_choice:
+    ldx #39
+    lda #CHAR_SPACE
+!loop:
+    sta SCREEN_A+22*40,x
+    dex
+    bpl !loop-
+    ldx #CARD_CALL
+    lda #21
+    ldy #WHITE
+    jsr card.print_text
+    lda game_flow.idx__first_mission
+    clc
+    adc #CHAR_DIGIT_0+1
+    sta SCREEN_A+21*40+22
+    ldx game_flow.idx__first_mission
+    lda card.data__star_list,x
+    sta temp__1
+    ldx #0
+!loop:
+    lda #CHAR_STAR
+    sta SCREEN_A+21*40+24,x
+    ldy #DARK_GRAY
+    lsr temp__1
+    bcc !skip+
+    ldy #YELLOW
+!skip:
+    tya
+    sta COLOR_MEMORY+21*40+24,x
+    inx
+    cpx #3
+    bne !loop-
+    lda #CHAR_SPACE                     // arrows where there is something to choose
+    ldx game_flow.idx__first_mission
+    beq !skip+
+    lda #CHAR_LEFT
+!skip:
+    sta SCREEN_A+21*40+14
+    lda #CHAR_SPACE
+    cpx game_flow.idx__last_mission
+    beq !skip+
+    lda #CHAR_RIGHT
+!skip:
+    sta SCREEN_A+21*40+29
+    lda #22
+    ldy #CYAN
+    jmp card.print_mission_name
+return_from_choose_mission:
+    rts
+
+// The stick, one frame ago.
+data__last_stick:
+    .byte 0
 
 // Prepares the next frame of the title: letters, Skip, colors and words.
 move_title:

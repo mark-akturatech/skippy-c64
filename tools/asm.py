@@ -18,8 +18,8 @@ WHAT = {
     "CHOPPER_REAR": "Rear half of a chopper facing left, rotor position {n}",
     "TUCKER": "Bush tucker: berries, which give a heart back", "TEA": "Billy tea, which gives time",
     "EMU": "Emu running left, step {n}", "JOEY": "The lost joey, step {n}", "RIDER": "The joey on Skip's back, facing left",
-    "BOOMERANG": "The boomerang, quarter turn {n}", "POINTS": "Points for a bounce: {n}", "JOEY_SIGN": "Sign at the edge of the screen: the joey is over there"}
-SINGLE_PIXELS = {"HELP", "ARROW", "SHADOW", "BULLET", "PUFF", "SPLASH", "EYES", "BOOMERANG", "POINTS", "JOEY_SIGN"}
+    "BOOMERANG": "The boomerang, quarter turn {n}", "POINTS": "Points for a bounce: {n}", "STAR": "A star of the card, shown double size", "JOEY_SIGN": "Sign at the edge of the screen: the joey is over there"}
+SINGLE_PIXELS = {"HELP", "ARROW", "SHADOW", "BULLET", "PUFF", "SPLASH", "EYES", "BOOMERANG", "POINTS", "JOEY_SIGN", "STAR"}
 
 
 def constant(name):

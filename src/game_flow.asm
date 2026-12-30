@@ -93,13 +93,16 @@ init_game:
     sta light.data__outside_light
     lda #0
     sta state__restart_phase
-    sta idx__mission
     sta cnt__rounds
+    sta cnt__best_chain
+    sta flag__was_life_lost
     sta bonus.cnt__leaves
     sta bonus.cnt__boomerang_hits
     sta data__score_list
     sta data__score_list+1
     sta data__score_list+2
+    lda idx__first_mission
+    sta idx__mission
     lda #HEARTS_MAX                     // and as many lives
     sta cnt__lives
     sta cnt__hearts
@@ -253,6 +256,8 @@ return_from_run_time_bar:
 // - state__game: GAME_NEXT_MISSION, or GAME_OVER without a life left
 //----------------------------------------------------------------------------------------------------------------------
 lose_life:
+    lda #1
+    sta flag__was_life_lost
     lda #TUNE_DEATH
     jsr sound.init_music
     lda #0
@@ -414,6 +419,26 @@ rescue_patient:
     sta data__patient_x
 !skip:
     jsr enemies.fly_patient_out
+    lda #STAR_SAVED                     // what was it worth?
+    ldx cnt__time_left
+    cpx #STAR_STEPS
+    bcc !skip+
+    ldx flag__was_life_lost             // the bar was filled up again
+    bne !skip+
+    ora #STAR_TIME
+!skip:
+    ldx bonus.state__joey
+    cpx #JOEY_IS_RIDING
+    bne !skip+
+    ora #STAR_JOEY
+!skip:
+    sta card.data__earned_stars
+    and #STAR_JOEY
+    beq !skip+
+    inc bonus.state__joey               // JOEY_IS_HOME
+    ldy #AWARD_JOEY
+    jsr panel.add_award
+!skip:
     lda cnt__time_left                  // what is left of the time is points
     sta cnt__bonus_steps
 !loop:
@@ -433,6 +458,17 @@ rescue_patient:
     lda #PHASE_SEARCH
     sta state__restart_phase
     jsr keep_restart_place
+    lda idx__mission
+    cmp #MISSION_COUNT-1
+    bne !next+
+    lda #SAYING_ALL_SAVED
+    jsr speech.say_as_skip
+!next:
+    jsr card.keep_stars
+    jsr card.show_mission_card
+    lda #0
+    sta cnt__best_chain
+    sta flag__was_life_lost
     inc idx__mission
     lda idx__mission
     cmp #MISSION_COUNT
@@ -441,8 +477,11 @@ rescue_patient:
     sta idx__mission
     inc cnt__rounds
     inc cnt__lives
-    lda #SAYING_ALL_SAVED
-    jsr speech.say_as_skip
+!skip:
+    lda idx__mission
+    cmp idx__last_mission               // from now on a game can start with this one
+    bcc !skip+
+    sta idx__last_mission
 !skip:
     lda #GAME_NEXT_MISSION
     sta state__game
@@ -466,9 +505,10 @@ finish_game:
     jsr speech.say_as_skip
     ldx #MESSAGE_GAME_OVER
     jsr panel.show_message
-    ldx #150
+    ldx #60
     jsr wait_frames
     ldx #0                              // best score so far
+    stx card.flag__is_new_best
 !loop:
     lda data__score_list,x
     cmp data__best_score_list,x
@@ -479,6 +519,7 @@ finish_game:
     bne !loop-
     beq !next+
 !skip:
+    inc card.flag__is_new_best
     lda data__score_list
     sta data__best_score_list
     lda data__score_list+1
@@ -486,10 +527,9 @@ finish_game:
     lda data__score_list+2
     sta data__best_score_list+2
 !next:
-    lda #0
-    sta IRQMASK
-    sta SPENA
-    rts
+    lda idx__mission                    // the title offers the mission it ended with
+    sta idx__first_mission
+    jmp card.show_final_card
 
 //----------------------------------------------------------------------------------------------------------------------
 // Makes the patient the target.
@@ -606,6 +646,16 @@ data__mission_enemy_mix_list:
 
 // Mission being played, 0 to 7.
 idx__mission:
+    .byte 0
+
+// Mission a game starts with, and the last one that has been reached since power-on.
+idx__first_mission:
+    .byte 0
+idx__last_mission:
+    .byte 0
+
+// Not zero when a life has been lost in this mission.
+flag__was_life_lost:
     .byte 0
 
 // How often all eight missions have been played.

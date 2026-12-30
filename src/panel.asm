@@ -42,7 +42,7 @@ data__panel_color_list:
 // - bytes: number of bytes
 // - to: place on the screen
 //----------------------------------------------------------------------------------------------------------------------
-.macro show_digits(from, bytes, to) {
+.macro @show_digits(from, bytes, to) {
     ldx #0
     ldy #0
 !loop:
@@ -104,11 +104,11 @@ add_award:
     lda data__award_list,y
     jmp add_points
 
-// What an enemy can be worth, in tens as packed digits: 100 to 1600, an extra life, nothing.
+// What an enemy can be worth, in tens as packed digits: 100 to 1600, an extra life, nothing, and 1000 for the joey.
 data__award_list:
-    .byte $10, $20, $40, $80, $60, 0, 0
+    .byte $10, $20, $40, $80, $60, 0, 0, 0
 data__award_hi_list:
-    .byte 0, 0, 0, 0, $01, 0, 0
+    .byte 0, 0, 0, 0, $01, 0, 0, $01
 
 // High digits of the points being added.
 temp__points_hi:

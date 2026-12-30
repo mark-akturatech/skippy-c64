@@ -27,8 +27,8 @@ for r in range(H//8):
         a = T[r*8:r*8+8, c*8:c*8+8]; v = a[a > 0]
         k = 0 if not len(v) else 16 if (v == 16).any() else np.bincount(v).argmax()
         cells.append(np.packbits((a == k) & (k > 0), axis=1).ravel().tobytes()); col.append(0 if k == 16 else k)
-u = sorted(set(cells)); print(len(u), "title characters"); assert len(u) <= 256
-open(f"{ASSETS}/charset-title.bin","wb").write(b"".join(u)+bytes(8*(256-len(u))))
+u = sorted(set(cells)); print(len(u), "title characters"); assert len(u) <= 192
+open(f"{ASSETS}/charset-title.bin","wb").write(b"".join(u)+bytes(8*(192-len(u))))
 def pack(d):
     """Runs of three or more: 128 + length, byte. Everything else: length, bytes. Then 0."""
     out, single, i = [], [], 0

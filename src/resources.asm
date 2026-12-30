@@ -1,7 +1,9 @@
 #importonce
 // Graphics and the map
 
+.var gapStart = *
     .align $100
+    .print "unused before the tiles: " + (* - gapStart)
 
 //----------------------------------------------------------------------------------------------------------------------
 // The tiles: a table of 256 characters for each corner. A tile is two by two characters.

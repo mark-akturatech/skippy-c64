@@ -51,7 +51,7 @@ copy_extra_picture:
     bne copy_extra_picture
     copy_pages(data__mine_map, OTHER_MAP, ceil(CAVE_COLUMNS*CAVE_ROWS/256))
     copy_pages(data__bush_charset, CHARSET_BUSH, 8)
-    copy_pages(data__title_charset, CHARSET_TITLE, 8)
+    copy_pages(data__title_charset, CHARSET_TITLE, 6)
     ldx #0
 !loop:
     lda data__font_copy,x

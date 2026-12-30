@@ -45,6 +45,50 @@ ptr__txt__message_lo_list:
 ptr__txt__message_hi_list:
     .fill messageAddresses.size(), >messageAddresses.get(i)
 
+// Texts of the cards and of the title's choice of a mission, each with the column that centers it.
+.var cardAddresses = List()
+.var cardCols = List()
+
+// One text; 0 ends it.
+.macro card_text(s) {
+    .eval cardAddresses.add(*)
+    .eval cardCols.add(floor((40 - s.size())/2))
+    .text s
+    .byte 0
+}
+    card_text("KEVIN'S WELL")
+    card_text("SONNY'S SPIDER")
+    card_text("CLANCY'S BUM")
+    card_text("JERRY'S CHOPPER")
+    card_text("MARK'S PANTS")
+    card_text("KEVIN'S OTHER WELL")
+    card_text("SONNY IN THE MINE")
+    card_text("CLANCY'S HAT")
+    card_text("ANOTHER ONE RESCUED!")
+    card_text("PATIENT    JOEY      TIME")
+    card_text("LONGEST CHAIN  0")
+    card_text("STARS 00 OF 24")
+    card_text("24 STARS! SKIP FOR PRIME MINISTER!")
+    card_text("NEXT CALL")
+    card_text("GAME OVER")
+    card_text("YOUR SCORE 0000000")
+    card_text("A NEW BEST ROO!")
+    card_text("DROVER'S DOG")
+    card_text("BUSH WALKER")
+    card_text("JACKAROO")
+    card_text("BUSH HERO")
+    card_text("KING OF THE BUSH")
+    card_text("LEGEND OF THE OUTBACK")
+    card_text("CALL 1")
+
+// Addresses and columns of these texts.
+ptr__txt__card_lo_list:
+    .fill cardAddresses.size(), <cardAddresses.get(i)
+ptr__txt__card_hi_list:
+    .fill cardAddresses.size(), >cardAddresses.get(i)
+data__card_col_list:
+    .fill cardCols.size(), cardCols.get(i)
+
 // The sayings: seven that every mission uses, then three to a mission: two from the patient, one from the ranger.
 .var sayingAddresses = List()
 
@@ -110,7 +154,7 @@ txt__dancing_words:
 txt__title_keys:
     .text "       PRESS FIRE TO START HOPPING      "
 txt__title_best:
-    .text "            BEST ROO       0            "
+    .text "     BEST ROO       0    STARS 00/24    "
 
 // The lines that are typed.
 .var titleLineAddresses = List()
@@ -129,6 +173,9 @@ txt__title_best:
     title_line_text("JOYSTICK IN PORT 2. FIRE = BIG HOP")
     title_line_text("LAND ON THEIR HEADS. THEY HATE THAT.")
     title_line_text("ROCKS STOP BULLETS. KANGAROOS DON'T.")
+    title_line_text("TEN GUM LEAVES MAKE A BOOMERANG.")
+    title_line_text("HEAD TO HEAD WITHOUT LANDING: 1UP!")
+    title_line_text("A JOEY IS LOST IN EVERY MISSION.")
     title_line_text("TCH TCH TCH!")
 
 // Addresses of the lines.

@@ -93,6 +93,7 @@
 .const AWARD_COUNT = 6
 .const AWARD_NONE = 6                   // nothing
 .const AWARD_SPLASH = 7                 // it is water
+.const AWARD_JOEY = 7                   // not a puff: for bringing the joey back
 .const CHOPPER_IS_RESCUE = $80          // state of the chopper that takes the patient away
 
 .const BODY_HALF_WIDTH = 5              // of an entity that meets a tile, in pixels; 6 would stick in gaps
@@ -197,6 +198,22 @@
 .const MESSAGE_EXTRA_LIFE = 15
 .const MESSAGE_LETTERS = 26
 
+// texts of the cards, in the order of strings.asm: the names of the missions first
+.const CARD_MISSIONS = 0
+.const CARD_SAVED = 8
+.const CARD_STAR_NAMES = 9
+.const CARD_CHAIN = 10
+.const CARD_TOTAL = 11
+.const CARD_ALL_STARS = 12
+.const CARD_NEXT = 13
+.const CARD_GAME_OVER = 14
+.const CARD_SCORE = 15
+.const CARD_NEW_BEST = 16
+.const CARD_RANKS = 17
+.const CARD_CALL = 23
+.const RANK_COUNT = 6                   // titles at the end of the game
+.const STAR_LINE = 104                  // of the three stars on the card
+
 // sayings; from SAYING_STORY on three to a mission, two from the patient and one from the ranger
 .const SAYING_TCH = 0
 .const SAYING_WHATS_THAT = 1
@@ -229,6 +246,8 @@
 // the panel's own characters
 .const CHAR_SPACE = 32
 .const CHAR_DIGIT_0 = 48
+.const CHAR_LEFT = 60                   // < and >
+.const CHAR_RIGHT = 62
 .const CHAR_BAR = 64                    // nine lengths, from empty to full
 .const CHAR_HEART = 73
 .const CHAR_EMPTY_HEART = 74
@@ -262,7 +281,7 @@
 .const TITLE_BAR_STEPS = 64             // color steps in the picture, two lines each
 .const DANCE_FIRST_CHAR = 128           // the dancing words have characters of their own from here on
 .const DANCE_LETTERS = 11
-.const TITLE_SAYINGS = 6
+.const TITLE_SAYINGS = 9
 
 // pictures that are mirrored at start-up, with 1 for a hi-res one
 .var mirroredPictures = List()
@@ -291,7 +310,8 @@
 .const SPRITE_RIDER_RIGHT = 216
 .const SPRITE_POINTS_100 = 217          // 200, 400, 800, 1600 and 1UP follow
 .const SPRITE_JOEY_SIGN = 223
-.var extraPictures = List().add(118, 119, 120, 124, 125, 126, 211, 212, 213, 214, 215, 217, 218, 219, 220, 221, 222, 223)
+.const SPRITE_STAR = 248
+.var extraPictures = List().add(118, 119, 120, 124, 125, 126, 211, 212, 213, 214, 215, 217, 218, 219, 220, 221, 222, 223, 248)
     .errorif extraPictures.size() != EXTRA_SPRITE_COUNT, "every picture of data__extra_sprite_list needs a number"
 
 // The picture that shows the given one facing right.
