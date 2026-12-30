@@ -626,15 +626,15 @@ data__patient_color_list:
 data__mission_enemy_limit_list:
     .byte 3, 4, 4, 5, 6, 6, 7, 7
 data__escort_enemy_limit_list:
-    .byte 4, 5, 5, 6, 6, 6, 7, 7
+    .byte 4, 5, 4, 5, 6, 6, 7, 7
 
 // Dingoes that come together in each mission.
 data__mission_pack_size_list:
-    .byte 2, 3, 3, 4, 5, 4, 5, 6
+    .byte 2, 3, 2, 3, 4, 4, 5, 6
 
 // Frames between two enemies in each mission; five eighths of it while the ranger is led.
 data__mission_spawn_delay_list:
-    .byte 113, 100, 90, 83, 77, 73, 67, 60
+    .byte 113, 104, 100, 92, 82, 76, 70, 62
 
 // Whether a mission is by day or at night. The first of a kind begins with dusk or dawn.
 flag__is_mission_at_night_list:
