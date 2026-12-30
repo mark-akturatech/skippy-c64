@@ -78,8 +78,16 @@ show_frame:
     sta SCREEN_B+SPRITE_POINTERS+1
     lda #BLACK
     sta SP0COL
-    lda #ORANGE
-    sta SP1COL
+    ldx #ORANGE
+    lda skip.cnt__perfect_hops          // at full speed he glows
+    cmp #PERFECT_HOPS_MAX
+    bne !skip+
+    lda cnt__frame
+    and #4
+    beq !skip+
+    ldx #YELLOW
+!skip:
+    stx SP1COL
     lda #COLOR_SHADE
     sta SPMC0
     lda #LIGHT_RED
@@ -405,10 +413,28 @@ start_frame:
     lda #0
     sta flag__are_lower_colors_due
 !skip:
+    lda cnt__flash
+    beq !skip+
+    dec cnt__flash
+    bne !skip+
+    lda #BLACK
+    sta EXTCOL
+!skip:
     inc cnt__frame
     jsr sound.play_music
     jsr sound.run_sound
     jmp scroll.move_water
+
+// Lights the border up in color A for a moment.
+flash_border:
+    sta EXTCOL
+    lda #FLASH_FRAMES
+    sta cnt__flash
+    rts
+
+// Frames until the border is black again.
+cnt__flash:
+    .byte 0
 
 //----------------------------------------------------------------------------------------------------------------------
 // Ends a frame: camera, sprite list, then whatever helps the next one until the time is up.

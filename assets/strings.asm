@@ -22,7 +22,7 @@ txt__panel_list:
     .text s
     .fill MESSAGE_LETTERS - s.size(), CHAR_SPACE
 }
-    message_text("SOMEONE NEEDS HELP!")
+    message_text("SAVE THEM! FIND THE JOEY!")
     message_text("FETCH THE RANGER, SKIP!")
     message_text("LEAD THE RANGER BACK!")
     message_text("HURRY! NOT MUCH TIME!")

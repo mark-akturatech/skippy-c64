@@ -611,29 +611,17 @@ data__letter_delay_list:
 data__letter_x_list:
     .byte 56, 104, 144, 184, 224
 
-// Hop of the letters.
-data__letter_height_list:
-    .fill 64, round(92 - 32*abs(sin(i*PI/32)))
-
 // Sway of the whole word.
 data__letter_sway_list:
     .fill 128, round(8 + 8*sin(i*2*PI/128))
 
-// Swing of the typed line.
-data__line_swing_list:
-    .fill 64, round(3.5 + 3.4*sin(i*2*PI/64))
-
-// Hop of the small letters.
-data__dance_height_list:
-    .fill 64, round(8 - 8*abs(sin(i*PI/32)))
-
-// Skip's hop.
-data__title_skip_height_list:
-    .fill 32, round(132 - 30*max(0, sin((i-4)*PI/26)))
-
 // Pictures of Skip's hop.
 data__title_skip_picture_list:
     .byte 0,1,2,2,3,3,3,3,3,3,3,4,4,4,1,1
+
+// Swing of the typed line.
+data__line_swing_list:
+    .fill 64, round(3.5 + 3.4*sin(i*2*PI/64))
 
 // The title's picture, packed: 16 rows of characters, then their colors.
 data__title_picture:

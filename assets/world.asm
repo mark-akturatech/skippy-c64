@@ -26,6 +26,7 @@
 // Numbers of the tile with gum leaves and of the one that is left when they are eaten
 .const LEAF_TILE = 17
 .const EATEN_TILE = 156
+.const TILE_COUNT = 157
 // The mine: where its part of the map goes, in tiles, its size, its way out and who waits at its end
 .const CAVE_X = 40
 .const CAVE_Y = 14

@@ -76,6 +76,14 @@ set_light:
 !skip:
     stx data__light
     sty flag__is_night
+    lda idx__hidden_step
+    cmp #SCREEN_IS_DRAWN
+    bcs !skip+
+    lda #SCREEN_IS_DRAWN                // half a screen in another light is of no use
+    sta idx__hidden_step
+    lda #255
+    sta data__hidden_char_x
+!skip:
     cpy #DAY
     bne build_circles
 return_from_run_daylight:

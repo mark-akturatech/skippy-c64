@@ -48,6 +48,14 @@ return_from_spawn_enemy:
     bne !skip+
     lda game_flow.data__escort_enemy_limit_list,x
 !skip:
+    sec                                 // fewer for somebody who has already lost lives here
+    sbc game_flow.cnt__lost_lives
+    bcc !few+
+    cmp #ENEMIES_MIN
+    bcs !skip+
+!few:
+    lda #ENEMIES_MIN
+!skip:
     sta temp__3
     ldx #ENEMY_COUNT-1                  // count them and find a free place
     ldy #$FF

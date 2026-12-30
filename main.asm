@@ -24,6 +24,7 @@
 #import "src/speech.asm"                // speech bubbles
 #import "src/card.asm"                  // the cards after a rescue and at the end
 #import "src/title.asm"                 // the title screen
+#import "src/frequencies.asm"           // of the notes
 #import "src/sound.asm"                 // music and sound effects
 #import "assets/strings.asm"            // everything that is written or said
 #import "src/resources.asm"             // graphics, the map and start-up

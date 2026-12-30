@@ -133,12 +133,17 @@
 .const MISSION_COUNT = 8
 .const MISSION_MINE = 6                 // the one whose patient is under the ground
 .const HEARTS_MAX = 3
+.const ENEMIES_MIN = 3                  // at once, however many lives have been lost
 .const TIME_BAR_STEPS = 80
 .const HURRY_STEPS = 16                 // steps left when the message says to hurry
 .const HURT_FRAMES = 100
 .const REST_FRAMES = 10
 .const CHAIN_MAX = 7
+.const PERFECT_HEIGHT = 15              // pixels over the ground below which FIRE is a perfect hop: about six frames
+.const PERFECT_HOPS_MAX = 3
+.const FLASH_FRAMES = 6
 .const HIT_STOP_FRAMES = 3              // everything stands still when Skip lands on a head
+.const MAP_ROWS = 64
 .const LEAF_REACH = 9                   // he eats leaves below this height
 .const LEAVES_FOR_BOOMERANG = 10
 .const BOOMERANG_HITS = 4
@@ -164,6 +169,7 @@
 .const SPEED_SKIP_TRACK = $1C0
 .const SPEED_SKIP_GRASS = $140
 .const SPEED_SKIP_HOP = $1E0
+.const SPEED_PERFECT_HOP = $18          // more for each perfect hop
 .const SPEED_RANGER = $180
 .const SPEED_RANGER_HURRY = $230
 .const SPEED_DETOUR = $160

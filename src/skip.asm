@@ -55,6 +55,8 @@ data__joystick_test:
 // Notes:
 // - He is slower on grass than on the tracks, so the dingoes catch up there.
 // - In the air only trees and walls stop him, and without the stick he flies on the way he jumped.
+// - He has to gather himself after a big hop. But FIRE pressed just as he lands is a perfect hop: it goes off at once,
+//   and each one after another is faster. Hammering the button does not count.
 //----------------------------------------------------------------------------------------------------------------------
 move_skip:
     ldx #ENTITY_SKIP
@@ -65,6 +67,10 @@ move_skip:
     lda cnt__rest
     beq !skip+
     dec cnt__rest
+    bne !skip+
+    lda #0                              // too late for a perfect hop
+    sta cnt__perfect_hops
+    sta flag__is_hop_spoiled
 !skip:
     lda data__joystick_x
     ora data__joystick_y
@@ -100,10 +106,12 @@ check_hop:
     sty data__direction_x
     ldy data__hop_direction_y
     sty data__direction_y
-    lda #<SPEED_SKIP_HOP
+    ldy cnt__perfect_hops
+    lda data__hop_speed_lo_list,y
     sta data__speed_lo
-    lda #>SPEED_SKIP_HOP
+    lda data__hop_speed_hi_list,y
     sta data__speed_hi
+    jsr watch_button
     lda #TILE_TALL
     sta param__blocking_tiles
     jsr movement.set_entity_speed
@@ -121,7 +129,9 @@ check_hop:
     sta cnt__rest
     jsr movement.get_tile_under
     cmp #TILE_WATER
-    beq fall_in_river
+    bne !next+
+    jmp fall_in_river
+!next:
     and #TILE_LOW+TILE_LOG+TILE_TALL
     beq !skip+
     lda #SHORT_HOP                      // he cannot stand here, so he bounces on, and the chain of heads goes on
@@ -129,6 +139,10 @@ check_hop:
     rts
 !skip:
     sta cnt__chain                      // back on the ground
+    lda flag__is_hop_wanted
+    beq !return+
+    jmp hop_perfectly
+!return:
     rts
 set_height:
     sta data__skip_height
@@ -142,9 +156,28 @@ move_on_ground:
     cmp flag__was_fire_pressed
     beq !skip+
     lda cnt__rest
+    beq start_hop
+    lda flag__is_hop_spoiled
     bne !skip+
+hop_perfectly:
+    lda flag__is_hop_spoiled
+    beq !next+
+    rts
+!next:
+    ldy cnt__perfect_hops
+    cpy #PERFECT_HOPS_MAX
+    bcs start_hop
+    inc cnt__perfect_hops
+start_hop:
+    lda #0
+    sta cnt__rest
+    sta flag__is_hop_wanted
+    sta flag__is_hop_spoiled
+    ldy cnt__perfect_hops
+    lda data__hop_pitch_list,y
+    tay
     lda #SOUND_HOP
-    jsr sound.play_sound
+    jsr sound.play_sound_at
     lda data__joystick_x
     sta data__hop_direction_x
     lda data__joystick_y
@@ -197,6 +230,52 @@ fall_in_river:
     rts
 
 //----------------------------------------------------------------------------------------------------------------------
+// Remembers when FIRE is pressed in the air: just before the landing it is the next hop, earlier it spoils it.
+// Preserves:
+// - X
+//----------------------------------------------------------------------------------------------------------------------
+watch_button:
+    lda flag__is_fire_pressed
+    beq return_from_watch_button
+    cmp flag__was_fire_pressed
+    beq return_from_watch_button
+    ldy idx__hop
+    lda data__hop_height_list,y
+    cmp #PERFECT_HEIGHT
+    bcs !early+
+    cmp data__hop_height_list+1,y       // low, and on the way down?
+    beq !early+
+    bcs !near+
+    lda data__hop_height_list+1,y
+    cmp #255
+    bne !early+
+!near:
+    inc flag__is_hop_wanted
+    rts
+!early:
+    inc flag__is_hop_spoiled
+return_from_watch_button:
+    rts
+
+// Speed and sound of a hop after so many perfect ones.
+data__hop_speed_lo_list:
+    .fill PERFECT_HOPS_MAX+1, <[SPEED_SKIP_HOP + i*SPEED_PERFECT_HOP]
+data__hop_speed_hi_list:
+    .fill PERFECT_HOPS_MAX+1, >[SPEED_SKIP_HOP + i*SPEED_PERFECT_HOP]
+data__hop_pitch_list:
+    .fill PERFECT_HOPS_MAX+1, i*7
+
+// Perfect hops in a row.
+cnt__perfect_hops:
+    .byte 0
+
+// Not zero when FIRE was pressed just before the landing, or too early for that.
+flag__is_hop_wanted:
+    .byte 0
+flag__is_hop_spoiled:
+    .byte 0
+
+//----------------------------------------------------------------------------------------------------------------------
 // Skip has come down on a head: up again, and more points for every head since he was last on the ground.
 // Mutates:
 // - Y: what this one is worth, as a place in data__award_list
@@ -222,6 +301,8 @@ bounce_on:
     bne !skip+
     inc game_flow.cnt__lives
     jsr panel.draw_lives
+    lda #LIGHT_GREEN
+    jsr display.flash_border
     ldx #MESSAGE_EXTRA_LIFE
     jsr panel.show_message
 !skip:
@@ -260,6 +341,8 @@ hurt_skip:
     bne return_from_hurt_skip
     lda #HURT_FRAMES
     sta cnt__hurt
+    lda #RED
+    jsr display.flash_border
     lda #SOUND_HURT
     jsr sound.play_sound
     jsr bonus.drop_joey

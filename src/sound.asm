@@ -838,14 +838,6 @@ data__voice_register_list:
 flag__is_vibrato_down_list:
     .byte 0, 0, 1, 1, 1, 1, 0, 0
 
-// Frequencies of the notes C-0 to B-7 on a PAL machine, and one more that the vibrato needs.
-data__frequency_lo_list:
-    .fill 97, <note_frequency(i)
-data__frequency_hi_list:
-    .fill 97, >note_frequency(i)
-
-.function note_frequency(i) { .return min(65535, round(440 * pow(2, (i - 57) / 12) * 16777216 / 985248)) }
-
 // Arpeggios: half tones for each frame, 128 to repeat, 129 to hold the last one. Place 0 means none.
 data__arpeggio_list:
     .byte $80

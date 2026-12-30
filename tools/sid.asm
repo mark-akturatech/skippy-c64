@@ -44,4 +44,11 @@ data__tune_list:
     .byte TUNE_TITLE, TUNE_GAME, TUNE_DEATH
     .fill 16, TUNE_GAME
 
+#import "../src/frequencies.asm"
+.namespace sound {
+data__frequency_lo_list:
+    frequency_lo_table()
+data__frequency_hi_list:
+    frequency_hi_table()
+}
 #import "../src/sound.asm"

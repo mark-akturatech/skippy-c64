@@ -63,6 +63,7 @@ play_loop:
     jsr enemies.move_enemies
     jsr enemies.move_bullets
     jsr bonus.run_extras
+    jsr bonus.grow_leaves
     jsr run_time_bar
     jsr light.run_daylight
     jsr panel.run_message
@@ -95,7 +96,7 @@ init_game:
     sta state__restart_phase
     sta cnt__rounds
     sta cnt__best_chain
-    sta flag__was_life_lost
+    sta cnt__lost_lives
     sta bonus.cnt__leaves
     sta bonus.cnt__boomerang_hits
     sta data__score_list
@@ -131,6 +132,8 @@ start_mission:
     sta skip.idx__hop
     sta skip.cnt__hurt
     sta skip.cnt__chain
+    sta skip.cnt__perfect_hops
+    sta skip.flag__is_hop_wanted
     sta cnt__hit_stop
     sta enemies.flag__is_pack_hunting
     sta state__patient
@@ -256,8 +259,7 @@ return_from_run_time_bar:
 // - state__game: GAME_NEXT_MISSION, or GAME_OVER without a life left
 //----------------------------------------------------------------------------------------------------------------------
 lose_life:
-    lda #1
-    sta flag__was_life_lost
+    inc cnt__lost_lives
     lda #TUNE_DEATH
     jsr sound.init_music
     lda #0
@@ -331,6 +333,7 @@ check_patient_found:
     cmp #28
     bcs return_from_check_goals
     jsr enemies.clear_enemies
+    jsr bonus.start_to_grow
     lda #SOUND_FOUND
     jsr sound.play_sound
     ldx idx__mission
@@ -362,6 +365,7 @@ check_ranger_reached:
     cmp #26
     bcs return_from_check_goals
     jsr enemies.clear_enemies
+    jsr bonus.start_to_grow
     lda #SOUND_TCH
     jsr sound.play_sound
     lda #SAYING_TCH
@@ -423,7 +427,7 @@ rescue_patient:
     ldx cnt__time_left
     cpx #STAR_STEPS
     bcc !skip+
-    ldx flag__was_life_lost             // the bar was filled up again
+    ldx cnt__lost_lives             // the bar was filled up again
     bne !skip+
     ora #STAR_TIME
 !skip:
@@ -468,7 +472,7 @@ rescue_patient:
     jsr card.show_mission_card
     lda #0
     sta cnt__best_chain
-    sta flag__was_life_lost
+    sta cnt__lost_lives
     inc idx__mission
     lda idx__mission
     cmp #MISSION_COUNT
@@ -585,6 +589,7 @@ wait_frames:
     stx cnt__wait_frames
 !loop:
     jsr display.start_frame
+    jsr bonus.grow_leaves
     jsr display.finish_frame
     dec cnt__wait_frames
     bne !loop-
@@ -619,7 +624,7 @@ data__patient_color_list:
 data__mission_enemy_limit_list:
     .byte 3, 4, 4, 5, 6, 6, 7, 7
 data__escort_enemy_limit_list:
-    .byte 4, 6, 6, 6, 7, 7, 8, 8
+    .byte 4, 5, 6, 6, 6, 6, 7, 7
 
 // Dingoes that come together in each mission.
 data__mission_pack_size_list:
@@ -633,17 +638,6 @@ data__mission_spawn_delay_list:
 flag__is_mission_at_night_list:
     .byte DAY, DAY, NIGHT, NIGHT, DAY, DAY, NIGHT, NIGHT
 
-// Which enemies come in a mission: a row for each, of which a random entry is taken.
-data__mission_enemy_mix_list:
-    .byte KIND_SNAKE, KIND_SNAKE, KIND_SPIDER, KIND_DINGO, KIND_SNAKE, KIND_SPIDER, KIND_SNAKE, KIND_DINGO
-    .byte KIND_SPIDER, KIND_SPIDER, KIND_DINGO, KIND_SPIDER, KIND_SNAKE, KIND_SPIDER, KIND_DINGO, KIND_SPIDER
-    .byte KIND_SNAKE, KIND_SNAKE, KIND_DINGO, KIND_POACHER, KIND_SNAKE, KIND_SPIDER, KIND_SNAKE, KIND_DINGO
-    .byte KIND_DINGO, KIND_POACHER, KIND_DINGO, KIND_SNAKE, KIND_POACHER, KIND_SPIDER, KIND_DINGO, KIND_POACHER
-    .byte KIND_DINGO, KIND_DINGO, KIND_DINGO, KIND_DINGO, KIND_POACHER, KIND_SNAKE, KIND_DINGO, KIND_SPIDER
-    .byte KIND_SPIDER, KIND_SNAKE, KIND_DINGO, KIND_POACHER, KIND_SPIDER, KIND_CHOPPER, KIND_DINGO, KIND_POACHER
-    .byte KIND_POACHER, KIND_DINGO, KIND_CHOPPER, KIND_SPIDER, KIND_POACHER, KIND_SNAKE, KIND_DINGO, KIND_POACHER
-    .byte KIND_POACHER, KIND_POACHER, KIND_CHOPPER, KIND_DINGO, KIND_POACHER, KIND_DINGO, KIND_POACHER, KIND_CHOPPER
-
 // Mission being played, 0 to 7.
 idx__mission:
     .byte 0
@@ -654,8 +648,8 @@ idx__first_mission:
 idx__last_mission:
     .byte 0
 
-// Not zero when a life has been lost in this mission.
-flag__was_life_lost:
+// Lives lost in this mission. Each takes an enemy away, and the star for time is gone.
+cnt__lost_lives:
     .byte 0
 
 // How often all eight missions have been played.

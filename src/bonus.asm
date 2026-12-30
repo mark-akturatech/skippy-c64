@@ -11,22 +11,9 @@
 // - Skip keeps his leaves and his boomerang.
 //----------------------------------------------------------------------------------------------------------------------
 prepare_extras:
-    lda #>MAP                           // every eaten leaf in the map grows again
-    sta ptr__work_1+1
-    ldy #0
-    sty ptr__work_1
+    jsr start_to_grow
 !loop:
-    lda (ptr__work_1),y
-    cmp #EATEN_TILE
-    bne !skip+
-    lda #LEAF_TILE
-    sta (ptr__work_1),y
-!skip:
-    iny
-    bne !loop-
-    inc ptr__work_1+1
-    lda ptr__work_1+1
-    cmp #[>MAP]+$40
+    jsr grow_leaves
     bne !loop-
     ldx game_flow.idx__mission
     lda data__joey_x_lo_list,x
@@ -42,6 +29,48 @@ prepare_extras:
     sta cnt__joey_shy
     sta state__joey                     // JOEY_IS_LOST
     rts
+
+// Has all leaves grow back that have been eaten.
+start_to_grow:
+    lda #MAP_ROWS
+    sta cnt__rows_to_grow
+return_from_grow_leaves:
+    rts
+
+//----------------------------------------------------------------------------------------------------------------------
+// Has the leaves of one map row grow back, if any row is left.
+// Mutates:
+// - Z: set when all have
+// Notes:
+// - Once in a frame, while people talk: the whole map at once would hold up the music.
+//----------------------------------------------------------------------------------------------------------------------
+grow_leaves:
+    lda cnt__rows_to_grow
+    beq return_from_grow_leaves
+    clc
+    adc #[>MAP]-1
+    sta ptr__work_1+1
+    ldy #0
+    sty ptr__work_1
+!loop:
+    lda (ptr__work_1),y
+    cmp #EATEN_TILE
+    bne !skip+
+    lda #LEAF_TILE
+    sta (ptr__work_1),y
+    iny
+    sta (ptr__work_1),y
+    dey
+!skip:
+    iny
+    iny
+    bne !loop-
+    dec cnt__rows_to_grow
+    rts
+
+// Map rows whose leaves still have to grow.
+cnt__rows_to_grow:
+    .byte 0
 
 // Moves all extras for one frame.
 run_extras:
@@ -288,7 +317,9 @@ data__boomerang_y_list:
 // Notices when Skip comes to the joey, and has it climb on his back.
 //----------------------------------------------------------------------------------------------------------------------
 look_for_joey:
-    lda state__joey
+    lda cnt__frame
+    and #3
+    ora state__joey
     bne return_from_look_for_joey
     lda flag__is_joey_in_mine
     cmp mine.flag__is_in_mine
@@ -343,7 +374,7 @@ drop_joey:
     sta data__joey_y+1
     lda mine.flag__is_in_mine
     sta flag__is_joey_in_mine
-    lda #JOEY_SHY_FRAMES
+    lda #JOEY_SHY_FRAMES/4              // he is looked for in every fourth frame
     sta cnt__joey_shy
     lda #JOEY_IS_LOST
     sta state__joey

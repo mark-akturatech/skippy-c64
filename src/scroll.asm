@@ -303,66 +303,64 @@ start_hidden_screen:
 // Requires:
 // - even, odd: column code for left and right halves of tiles
 // Notes:
-// - Rows are upper and lower halves of tiles in turn. The tables only change when the first row was the other half
-//   the last time this screen was drawn.
+// - Rows are patched in pairs, the two halves of a tile, which lie on the same map page. When the first row is a lower
+//   half, the pair begins a row above the code, and in the other case the last pair ends a row below it. That is why
+//   there is a little room around each piece of column code.
+// - The tables only change when the first row was the other half the last time this screen was drawn.
 //----------------------------------------------------------------------------------------------------------------------
 .macro patch_columns(even, odd) {
+    ldy #9
     lda data__hidden_char_y
     lsr
-    lda #0
-    rol
-    sta temp__2                         // 1: the first row is a lower half
-    lda data__hidden_char_y
-    lsr
+    bcc !skip+
+    ldy #0                              // the first pair begins a row higher
     clc
+!skip:
     adc #>MAP
-    sta temp__1                         // map page of the first row
-    ldx #PLAYFIELD_ROWS
-    ldy #0
+    tax                                 // map page of the first pair
+    clc
 !loop:
     lda data__hidden_char_x
+    sta even - 9 + 1,y
+    sta odd - 9 + 1,y
     sta even + 1,y
     sta odd + 1,y
-    lda temp__1
+    txa
+    sta even - 9 + 2,y
+    sta odd - 9 + 2,y
     sta even + 2,y
     sta odd + 2,y
-    lda temp__2                         // after a lower half comes the next tile
-    eor #1
-    sta temp__2
-    bne !skip+
-    inc temp__1
-!skip:
+    inx
     tya
-    clc
-    adc #9
+    adc #2*9
     tay
-    dex
-    bne !loop-
+    cmp #24*9
+    bcc !loop-
     lda data__hidden_char_y
     and #1
     cmp data__patched_half
     beq !return+
     sta data__patched_half
-    asl
-    sta temp__2                         // 0 for the tables of the upper halves, 2 for those of the lower ones
-    ldx #PLAYFIELD_ROWS
-    ldy #0
-!loop:
-    lda temp__2
-    clc
-    adc #>data__tile_top_left_char_list
-    sta even + 5,y
-    adc #1
-    sta odd + 5,y
-    lda temp__2
-    eor #2
-    sta temp__2
-    tya
-    clc
-    adc #9
+    eor #1
     tay
-    dex
-    bne !loop-
+    beq !skip+
+    ldy #9
+!skip:
+    clc
+!loop:
+    lda #>data__tile_top_left_char_list
+    sta even - 9 + 5,y
+    lda #>data__tile_top_right_char_list
+    sta odd - 9 + 5,y
+    lda #>data__tile_bottom_left_char_list
+    sta even + 5,y
+    lda #>data__tile_bottom_right_char_list
+    sta odd + 5,y
+    tya
+    adc #2*9
+    tay
+    cmp #24*9
+    bcc !loop-
 !return:
     rts
 // The half of a tile the first row was, the last time.
@@ -383,6 +381,7 @@ data__patched_half:
         sta screen + [r+2]*40,y
     }
     rts
+    .fill 9, 0                          // written to by patch_columns
 }
 
 // Sets up the column code of screen A.
@@ -392,6 +391,9 @@ patch_screen_a:
 // Sets up the column code of screen B.
 patch_screen_b:
     patch_columns(draw_left_halves_b, draw_right_halves_b)
+
+// The first piece needs that room above it as well.
+    .fill 9, 0
 
 // Draws a column of left tile halves into screen A.
 draw_left_halves_a:
