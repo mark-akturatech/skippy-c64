@@ -263,9 +263,9 @@ for p in goal.values():
     joeys.append(rnd.choice(sorted(spots)))
 print("  joeys", joeys)
 # ---- the mine: a maze under the ground, drawn below the world and kept apart from it. Its edge is so wide that the
-#      light never reaches past it.
+#      light never reaches past it. Saving with the KERNAL spoils $FD30-$FD4F, so the map has a row less and ends before.
 CAVE_AT, CELLS, EDGE = (40, 14), (9, 6), 4
-CAVE_W, CAVE_H = CELLS[0]*4+1+2*EDGE, CELLS[1]*4+1+2*EDGE
+CAVE_W, CAVE_H = CELLS[0]*4+1+2*EDGE, CELLS[1]*4+1+2*EDGE-1
 r = random.Random(5); door = (4, 0); st = [door]; seen = {door}; open_ = set()
 while st:
     c = st[-1]; nb = [(c[0]+a, c[1]+b) for a, b in ((1,0),(-1,0),(0,1),(0,-1)) if 0 <= c[0]+a < CELLS[0] and 0 <= c[1]+b < CELLS[1] and (c[0]+a, c[1]+b) not in seen]

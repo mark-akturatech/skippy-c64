@@ -101,7 +101,7 @@ choose_enemy:
     bne check_chopper
 !skip:
     jsr movement.get_random
-    and #3
+    and #15
     bne !skip+
     lda game_flow.cnt__time_left        // and somebody has left the billy on when time is short
     cmp #STAR_STEPS
@@ -491,7 +491,8 @@ eat_tucker:
     sta data__entity_kind_list,x
     lda #SOUND_CALL
     jsr sound.play_sound
-    inc game_flow.cnt__hearts
+    lda #HEARTS_MAX
+    sta game_flow.cnt__hearts
     jsr panel.draw_hearts
     ldx #MESSAGE_TUCKER
     jmp panel.show_message

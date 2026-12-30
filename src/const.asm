@@ -86,7 +86,7 @@
 .const KIND_POACHER = 4
 .const KIND_CHOPPER = 5
 .const KIND_EMU = 6
-.const KIND_TUCKER = 7                  // berries: a heart
+.const KIND_TUCKER = 7                  // berries: all hearts back
 .const KIND_TEA = 8                     // billy tea: time
 .const KIND_PUFF = 9
 // state of a puff: what the enemy was worth, 100 to 1600 and an extra life, or
@@ -136,6 +136,7 @@
 .const MISSION_COUNT = 8
 .const MISSION_MINE = 6                 // the one whose patient is under the ground
 .const HEARTS_MAX = 3
+.const LIVES_MAX = 9
 .const ENEMIES_MIN = 3                  // at once, however many lives have been lost
 .const TIME_BAR_STEPS = 80
 .const HURRY_STEPS = 16                 // steps left when the message says to hurry

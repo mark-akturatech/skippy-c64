@@ -125,6 +125,7 @@ check_hop:
     lda #0                              // down again: on what?
     sta idx__hop
     sta data__skip_height
+    sta cnt__chain                      // the chain of heads ends with any landing, on a rock too
     lda #REST_FRAMES                    // he has to gather himself before the next big hop
     sta cnt__rest
     jsr movement.get_tile_under
@@ -134,11 +135,10 @@ check_hop:
 !next:
     and #TILE_LOW+TILE_LOG+TILE_TALL
     beq !skip+
-    lda #SHORT_HOP                      // he cannot stand here, so he bounces on, and the chain of heads goes on
+    lda #SHORT_HOP                      // he cannot stand here, so he bounces on
     sta idx__hop
     rts
 !skip:
-    sta cnt__chain                      // back on the ground
     lda flag__is_hop_wanted
     beq !return+
     jmp hop_perfectly
@@ -215,8 +215,13 @@ start_hop:
     beq fall_in_river
     rts
 
-// Skip is in the river, by a hop or on foot: a splash, and a lost life.
+// Skip is in the river, by a hop or on foot: a splash, and a lost life. In the rodeo it only ends the round.
 fall_in_river:
+    lda game_flow.state__phase
+    cmp #PHASE_RODEO
+    bne !skip+
+    jmp hurt_skip
+!skip:
     lda #SOUND_SPLASH
     jsr sound.play_sound
     jsr enemies.show_splash
@@ -283,6 +288,8 @@ flag__is_hop_spoiled:
 // - While FIRE is held he goes up as high as in a big hop.
 //----------------------------------------------------------------------------------------------------------------------
 bounce_on:
+    lda #0                              // this press was for the bounce, not for a hop after it
+    sta flag__is_hop_wanted
     lda #HIT_STOP_FRAMES
     sta game_flow.cnt__hit_stop
     ldx #SHORT_HOP
@@ -334,11 +341,15 @@ count_rodeo_head:
 !return:
     rts
 
-// Gives Skip a life, and says so.
+// Gives Skip a life, and says so. There is one digit for them on the panel.
 win_life:
     ldx #MESSAGE_EXTRA_LIFE
     jsr panel.show_message
+    lda game_flow.cnt__lives
+    cmp #LIVES_MAX
+    bcs !skip+
     inc game_flow.cnt__lives
+!skip:
     jsr panel.draw_lives
     lda #LIGHT_GREEN
     jmp display.flash_border

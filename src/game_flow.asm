@@ -172,10 +172,10 @@ start_mission:
     sta data__patient_y
     lda data__patient_y_hi_list,x
     sta data__patient_y+1
+    jsr enemies.clear_enemies
     ldx #ENTITY_COUNT-1
     lda #0
 !loop:
-    sta data__entity_kind_list,x
     sta cnt__entity_detour_list,x
     sta state__entity_list,x
     dex
@@ -297,7 +297,7 @@ check_goals:
     cmp #MISSION_MINE
     bne !next+
     lda state__phase
-    cmp #PHASE_FETCH
+    eor #PHASE_FETCH                    // the ranger waits above, everything else happens below
     beq !skip+
     lda #1
 !skip:
@@ -481,7 +481,7 @@ rescue_patient:
     lda #0
     sta idx__mission
     inc cnt__rounds
-    inc cnt__lives
+    jsr skip.win_life
 !skip:
     lda idx__mission                    // after every second rescue there is a treat
     lsr
@@ -611,7 +611,7 @@ data__patient_y_hi_list:
 
 // Frames to one step of the time bar in each mission. The longer the way, the more time.
 data__mission_time_step_list:
-    .byte 75, 69, 72, 70, 84, 84, 90, 75
+    .byte 75, 69, 72, 70, 84, 84, 110, 75
 
 // The patient of each mission: first picture, 1 when a second picture follows (waving), and color.
 data__patient_picture_list:

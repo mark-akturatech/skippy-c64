@@ -91,6 +91,7 @@ send_emu:
     dec cnt__emus_left
     ldy #RODEO_GAP_SIDES
     and #7                              // eight from one side, then eight from the other
+    cmp #1                              // the last of its eight: let it pass first
     beq !next+
     jsr movement.get_random
     ldy #STAMPEDE_SPACING

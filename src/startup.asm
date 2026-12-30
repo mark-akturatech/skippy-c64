@@ -184,15 +184,15 @@ spread_map_row:
     bpl spread_map_row
     lda #0
     sta IRQ_VECTOR+1
-    lda #<ignore_nmi
+    lda #<display.ignore_nmi            // the RESTORE key does nothing
     sta NMI_VECTOR
-    lda #>ignore_nmi
+    lda #>display.ignore_nmi
     sta NMI_VECTOR+1
     lda #MEMORY_RAM_AND_IO              // RAM and I/O, no ROM
     sta R6510
     lda #%0011_1111
     sta C2DDRA
-    lda #%0011_1100                     // VIC sees $C000-$FFFF
+    lda #%0000_0100                     // VIC sees $C000-$FFFF, and the serial bus is free
     sta CI2PRA
     lda #0
     sta ptr__map_row
@@ -238,10 +238,6 @@ load_records:
 // Where they are loaded to.
 data__loaded_records:
     .fill 32, 0
-
-// The RESTORE key does nothing.
-ignore_nmi:
-    rti
 
 //----------------------------------------------------------------------------------------------------------------------
 // Copies whole pages.

@@ -72,7 +72,7 @@ wait_for_camera:
     lda scroll.data__camera_step_x
     ora scroll.data__camera_step_y
     bne wait_for_camera
-    ldx #2
+    ldx #8                              // and a redrawing for new light to finish
     jsr game_flow.wait_frames
     ldx data__saying
     lda strings.ptr__txt__saying_lo_list,x

@@ -236,6 +236,7 @@ leave_panel:
     sta IRQ_VECTOR+1
     restore_y()
     pla
+ignore_nmi:
     rti
 
 // Keeps Y during an interrupt.
